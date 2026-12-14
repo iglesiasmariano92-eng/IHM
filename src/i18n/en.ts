@@ -172,13 +172,55 @@ export const en: Dict = {
   },
   recipes: {
     title: 'Recipes',
-    filters: { le15: '≤15 g', r15: '15–30 g', r30: '30–45 g', sport: 'Before sports', kids: 'For kids' },
+    subtitle: 'Ideas with carbs per serving for {name}',
+    filters: { le15: '≤15 g', r15: '15–30 g', r30: '30–45 g', gt45: '+45 g' },
     slots: { breakfast: 'Breakfast', snack: 'Snack', lunch: 'Lunch', afternoon: 'Afternoon snack', dinner: 'Dinner' },
     ifLow: 'If low',
-    ifLowBody: 'Doctor’s plan: {g} g of fast sugar. {foods}.',
+    ifLowBody: 'First, the doctor’s plan: {g} g of fast sugar. {foods}. Recipes are not for treating a low.',
     ifLowCta: 'See step by step',
-    perServing: 'g carbs per serving',
-    noSpecial: 'No special diet or “diabetic” products needed: the key is knowing how many carbs they eat.'
+    noSpecial: 'No special diet or “diabetic” products needed: the key is knowing how many carbs they eat.',
+    todayIs: 'Today is a day…',
+    days: { sport: 'With sport', walk: 'With a walk', rest: 'Quiet' },
+    auto: 'Based on today’s plan. Tap to change.',
+    autoSport: 'Based on today’s plan: {act} at {time}.',
+    manual: 'Chosen manually.',
+    dayTips: {
+      sport: [
+        'Before (1–2 h): a meal with carbs and some protein, low in fat.',
+        'Long activities usually need an extra 10–15 g of carbs every 30–45 min (less for young children). The team sets how much.',
+        'After: carbs and protein to recover.',
+        'At night: check glucose before bed; lows can happen up to 12 h later.'
+      ],
+      walk: [
+        'Walking 10–20 min after eating helps glucose rise less.',
+        'Carry a small snack and the fast sugar from their plan just in case.'
+      ],
+      rest: [
+        'Choose legumes, whole grains, vegetables and protein at each meal: they rise more slowly.',
+        'Sweets are fine in moderation if counted.'
+      ]
+    },
+    glucose: {
+      rising: { title: 'Glucose is high or rising', body: 'To correct, follow the doctor’s plan. For the next meal, choose an option with fewer carbs and more fibre or protein, and water to drink. If over 250 mg/dL for more than 2 h, check ketones.' },
+      afterLow: { title: 'Recovered from a low', body: 'If the next meal is more than an hour away, a snack with carbs and protein helps prevent another low.' }
+    },
+    forNow: 'For {slot} today',
+    all: 'All recipes',
+    tags: { preSport: 'Before sport', sportSnack: 'During sport', postSport: 'After sport', walk: 'Walking day', rest: 'Quiet day', rising: 'If running high', afterLow: 'After a low', bedtime: 'Before bed', kids: 'For kids' },
+    gi: { low: 'Slow rise', medium: 'Moderate rise', high: 'Fast rise' },
+    none: 'No recipes match these filters.',
+    disclaimer: 'Carbs calculated from food tables: approximate. Check labels and ask their dietitian. Glucly does not calculate insulin.',
+    perServingOf: 'per serving ({s})',
+    fiber: 'Fibre',
+    protein: 'Protein',
+    ingredient: 'Ingredient',
+    amount: 'Amount',
+    total: 'Total',
+    servingsN: 'Makes {n} serving(s)',
+    addToday: 'Add to today',
+    addTomorrow: 'Add to tomorrow',
+    addedToday: 'Added to today’s plan.',
+    addedTomorrow: 'Added to tomorrow’s plan.'
   },
   history: {
     title: 'History & patterns',

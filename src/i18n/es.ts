@@ -170,13 +170,55 @@ export const es = {
   },
   recipes: {
     title: 'Recetas',
-    filters: { le15: '≤15 g', r15: '15–30 g', r30: '30–45 g', sport: 'Antes de hacer deporte', kids: 'Para chicos' },
+    subtitle: 'Ideas con hidratos por porción para {name}',
+    filters: { le15: '≤15 g', r15: '15–30 g', r30: '30–45 g', gt45: '+45 g' },
     slots: { breakfast: 'Desayuno', snack: 'Colación', lunch: 'Almuerzo', afternoon: 'Merienda', dinner: 'Cena' },
     ifLow: 'Si está baja',
-    ifLowBody: 'Plan de su médica: {g} g de azúcar rápido. {foods}.',
+    ifLowBody: 'Primero, el plan de su médica: {g} g de azúcar rápido. {foods}. Las recetas no sirven para tratar una baja.',
     ifLowCta: 'Ver paso a paso',
-    perServing: 'g HC por porción',
-    noSpecial: 'No hace falta una dieta especial ni productos "para diabéticos": la clave es saber cuántos hidratos come.'
+    noSpecial: 'No hace falta una dieta especial ni productos "para diabéticos": la clave es saber cuántos hidratos come.',
+    todayIs: 'Hoy es un día…',
+    days: { sport: 'Con deporte', walk: 'Con caminata', rest: 'Tranquilo' },
+    auto: 'Según el plan de hoy. Tocá para cambiarlo.',
+    autoSport: 'Según el plan de hoy: {act} a las {time}.',
+    manual: 'Elegido a mano.',
+    dayTips: {
+      sport: [
+        'Antes (1–2 h): comida con hidratos y algo de proteína, con poca grasa.',
+        'En actividades largas suele hacer falta un extra de 10–15 g de hidratos cada 30–45 min (menos en chicos chicos). Cuánto, lo define su equipo.',
+        'Después: hidratos y proteína para recuperar.',
+        'A la noche: mirá la glucosa antes de dormir; las bajas pueden aparecer hasta 12 h después.'
+      ],
+      walk: [
+        'Caminar 10–20 min después de comer ayuda a que la glucosa suba menos.',
+        'Llevá una colación chica y el azúcar rápido de su plan por las dudas.'
+      ],
+      rest: [
+        'Preferí legumbres, integrales, verduras y proteína en cada comida: suben más despacio.',
+        'Los dulces se pueden comer con moderación si se cuentan.'
+      ]
+    },
+    glucose: {
+      rising: { title: 'La glucosa viene alta o subiendo', body: 'Para corregir, seguí el plan de su médica. Para la próxima comida conviene una opción con menos hidratos y más fibra o proteína, y agua para tomar. Si pasa 250 mg/dL por más de 2 h, medí cetonas.' },
+      afterLow: { title: 'Se recuperó de una baja', body: 'Si falta más de una hora para la comida, una colación con hidratos y proteína ayuda a que no vuelva a bajar.' }
+    },
+    forNow: 'Para la {slot}, hoy',
+    all: 'Todas las recetas',
+    tags: { preSport: 'Antes del deporte', sportSnack: 'Durante el deporte', postSport: 'Después del deporte', walk: 'Día con caminata', rest: 'Día tranquilo', rising: 'Si viene alta', afterLow: 'Después de una baja', bedtime: 'Antes de dormir', kids: 'Para chicos' },
+    gi: { low: 'Sube despacio', medium: 'Sube moderado', high: 'Sube rápido' },
+    none: 'No hay recetas con esos filtros.',
+    disclaimer: 'Hidratos calculados con tablas de alimentos: son orientativos. Mirá las etiquetas y consultá con su nutricionista. Glucly no calcula insulina.',
+    perServingOf: 'por porción ({s})',
+    fiber: 'Fibra',
+    protein: 'Proteína',
+    ingredient: 'Ingrediente',
+    amount: 'Cantidad',
+    total: 'Total',
+    servingsN: 'Rinde {n} porción(es)',
+    addToday: 'Agregar a hoy',
+    addTomorrow: 'Agregar a mañana',
+    addedToday: 'Agregada al plan de hoy.',
+    addedTomorrow: 'Agregada al plan de mañana.'
   },
   history: {
     title: 'Historial y patrones',

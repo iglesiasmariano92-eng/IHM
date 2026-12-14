@@ -10,8 +10,9 @@ const inDays = (n: number) => startOfDay(Date.now()) + n * DAY;
 
 export const demoPatients: Patient[] = [
   {
-    id: 'martina', name: 'Martina', age: 9, weightKg: 30,
-    targets: { ...ISPAD_TARGETS }, carbGoal: 200, therapy: 'pens',
+    // Rango indicado por su médica: 70–170 mg/dL.
+    id: 'mariapaz', name: 'María Paz', age: 9, weightKg: 30,
+    targets: { ...ISPAD_TARGETS, high: 170 }, carbGoal: 200, therapy: 'pens',
     hypoPlan: { fastCarbsG: 9, foods: 'Jugo de naranja (90 ml) o 3 tabletas de glucosa' },
     glucagon: { kind: 'nasal', dose: '3 mg (1 dispositivo)', locations: 'Casa, escuela y mochila' },
     emergencyNumber: '112', diabetesTeamPhone: '+54 11 0000-0000',
@@ -25,7 +26,7 @@ export const demoPatients: Patient[] = [
   },
   {
     id: 'tomas', name: 'Tomás', age: 14, weightKg: 52,
-    targets: { ...ISPAD_TARGETS }, carbGoal: 240, therapy: 'aid',
+    targets: { ...ISPAD_TARGETS, high: 170 }, carbGoal: 240, therapy: 'aid',
     hypoPlan: { fastCarbsG: 15, foods: 'Gel de glucosa o gaseosa con azúcar (150 ml)', aidFastCarbsG: 8 },
     glucagon: { kind: 'injectable', dose: '1 mg', locations: 'Casa y mochila' },
     emergencyNumber: '112', diabetesTeamPhone: '+54 11 0000-0000',

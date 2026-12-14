@@ -172,13 +172,55 @@ export const da: Dict = {
   },
   recipes: {
     title: 'Opskrifter',
-    filters: { le15: '≤15 g', r15: '15–30 g', r30: '30–45 g', sport: 'Før sport', kids: 'Til børn' },
+    subtitle: 'Idéer med kulhydrat pr. portion til {name}',
+    filters: { le15: '≤15 g', r15: '15–30 g', r30: '30–45 g', gt45: '+45 g' },
     slots: { breakfast: 'Morgenmad', snack: 'Mellemmåltid', lunch: 'Frokost', afternoon: 'Eftermiddag', dinner: 'Aftensmad' },
     ifLow: 'Hvis den er lav',
-    ifLowBody: 'Lægens plan: {g} g hurtigt sukker. {foods}.',
+    ifLowBody: 'Først lægens plan: {g} g hurtigt sukker. {foods}. Opskrifterne er ikke til at behandle en lav.',
     ifLowCta: 'Se trin for trin',
-    perServing: 'g kulhydrat pr. portion',
-    noSpecial: 'Der er ikke brug for særlig diæt eller “diabetesprodukter”: det vigtige er at vide, hvor mange kulhydrater barnet spiser.'
+    noSpecial: 'Der er ikke brug for særlig diæt eller “diabetesprodukter”: det vigtige er at vide, hvor mange kulhydrater barnet spiser.',
+    todayIs: 'I dag er en dag…',
+    days: { sport: 'Med sport', walk: 'Med gåtur', rest: 'Rolig' },
+    auto: 'Ud fra dagens plan. Tryk for at ændre.',
+    autoSport: 'Ud fra dagens plan: {act} kl. {time}.',
+    manual: 'Valgt manuelt.',
+    dayTips: {
+      sport: [
+        'Før (1–2 t): et måltid med kulhydrat og lidt protein, med lidt fedt.',
+        'Lange aktiviteter kræver ofte 10–15 g ekstra kulhydrat hvert 30.–45. min (mindre til små børn). Teamet fastsætter mængden.',
+        'Efter: kulhydrat og protein til restitution.',
+        'Om natten: tjek glukosen før sengetid; lave kan komme op til 12 t senere.'
+      ],
+      walk: [
+        'En gåtur på 10–20 min efter maden får glukosen til at stige mindre.',
+        'Tag et lille mellemmåltid og det hurtige sukker fra planen med for en sikkerheds skyld.'
+      ],
+      rest: [
+        'Vælg bælgfrugter, fuldkorn, grøntsager og protein til hvert måltid: de stiger langsommere.',
+        'Slik er okay med måde, hvis det tælles med.'
+      ]
+    },
+    glucose: {
+      rising: { title: 'Glukosen er høj eller stigende', body: 'Følg lægens plan for at korrigere. Vælg til næste måltid noget med færre kulhydrater og mere fiber eller protein, og vand at drikke. Over 250 mg/dL i mere end 2 t: mål ketoner.' },
+      afterLow: { title: 'Kommet sig efter en lav', body: 'Er der over en time til næste måltid, hjælper et mellemmåltid med kulhydrat og protein mod en ny lav.' }
+    },
+    forNow: 'Til {slot} i dag',
+    all: 'Alle opskrifter',
+    tags: { preSport: 'Før sport', sportSnack: 'Under sport', postSport: 'Efter sport', walk: 'Dag med gåtur', rest: 'Rolig dag', rising: 'Hvis høj', afterLow: 'Efter en lav', bedtime: 'Før sengetid', kids: 'Til børn' },
+    gi: { low: 'Stiger langsomt', medium: 'Stiger moderat', high: 'Stiger hurtigt' },
+    none: 'Ingen opskrifter med disse filtre.',
+    disclaimer: 'Kulhydrater beregnet ud fra fødevaretabeller: vejledende. Tjek etiketterne og spørg diætisten. Glucly beregner ikke insulin.',
+    perServingOf: 'pr. portion ({s})',
+    fiber: 'Fiber',
+    protein: 'Protein',
+    ingredient: 'Ingrediens',
+    amount: 'Mængde',
+    total: 'I alt',
+    servingsN: 'Giver {n} portion(er)',
+    addToday: 'Tilføj i dag',
+    addTomorrow: 'Tilføj i morgen',
+    addedToday: 'Tilføjet til dagens plan.',
+    addedTomorrow: 'Tilføjet til morgendagens plan.'
   },
   history: {
     title: 'Historik og mønstre',

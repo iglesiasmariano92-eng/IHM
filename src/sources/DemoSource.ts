@@ -41,14 +41,14 @@ function valueAt(time: number, patientSeed: number): number {
   const dayIdx = Math.floor(day / (24 * HOUR));
   const m = (time - day) / MIN;
   const j = noise(dayIdx * 7 + patientSeed); // variación entre días
-  let v = 112 + 10 * Math.sin((m / 1440) * Math.PI * 2 - 1) + (j - 0.5) * 20;
-  v += bump(m, 7.5 * 60, 55 + j * 35, 70); // desayuno
+  let v = 104 + 10 * Math.sin((m / 1440) * Math.PI * 2 - 1) + (j - 0.5) * 20;
+  v += bump(m, 7.5 * 60, 40 + j * 25, 70); // desayuno
   v += bump(m, 10 * 60, 25, 50); // colación
   v -= bump(m, 10.25 * 60, 25 + j * 15, 45); // recreo
-  v += bump(m, 13 * 60, 40 + j * 30, 80); // almuerzo
-  v += bump(m, 17.5 * 60, 35, 60); // merienda
-  v -= bump(m, 18.5 * 60, 40 + j * 25, 55); // natación
-  v += bump(m, 20.5 * 60, 60, 80); // cena
+  v += bump(m, 13 * 60, 35 + j * 25, 80); // almuerzo
+  v += bump(m, 17.5 * 60, 28, 60); // merienda
+  v -= bump(m, 18.5 * 60, 30 + j * 22, 55); // natación
+  v += bump(m, 20.5 * 60, 45, 80); // cena
   v = scenarioOverride(time, v);
   v += (noise(time / (5 * MIN) + patientSeed) - 0.5) * 6;
   return Math.round(Math.max(40, Math.min(400, v)));

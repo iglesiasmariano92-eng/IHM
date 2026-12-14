@@ -49,6 +49,13 @@ export async function initStore(): Promise<void> {
     await putMany('patients', patients);
     await putMany('items', items);
   }
+  // Migración: la paciente de demo pasó a ser María Paz, con el rango de su médica (70–170).
+  const old = patients.find((p) => p.id === 'martina' && p.name === 'Martina');
+  if (old) {
+    const fixed = { ...old, name: 'María Paz', targets: { ...old.targets, high: old.targets.high === 180 ? 170 : old.targets.high } };
+    patients = patients.map((p) => (p === old ? fixed : p));
+    await put('patients', fixed);
+  }
   emit({ ready: true, patients, items, readings });
 }
 
