@@ -2,7 +2,11 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
+// BASE permite publicar en una subcarpeta (GitHub Pages: /IHM/). En local y en Netlify es '/'.
+const base = process.env.BASE ?? '/';
+
 export default defineConfig({
+  base,
   plugins: [
     react(),
     VitePWA({
@@ -13,7 +17,8 @@ export default defineConfig({
         short_name: 'Glucly',
         description: 'Glucosa, patrones y plan del día para familias con diabetes tipo 1.',
         lang: 'es',
-        start_url: '/',
+        start_url: '.',
+        scope: '.',
         display: 'standalone',
         orientation: 'portrait',
         background_color: '#F3F6F5',
