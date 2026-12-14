@@ -1,0 +1,42 @@
+# Glucly
+
+PWA para familias con chicos con diabetes tipo 1 y para personas con diabetes: ver la glucosa, entender cómo varía y planificar el día (comidas, actividad, recetas). Más adelante se empaqueta para iOS/Android con Capacitor.
+
+> **Glucly no calcula ni sugiere dosis de insulina.** Los rangos, metas de hidratos y la conducta ante bajas y altas los carga la familia según lo que indica su médica. Las alertas de la app no reemplazan las alarmas del sensor.
+
+La especificación completa está en [GLUCLY-SPEC.md](GLUCLY-SPEC.md).
+
+## Desarrollo
+
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # typecheck + build + service worker
+npm run preview
+```
+
+Stack: Vite + React 19 + TypeScript, `vite-plugin-pwa` (manifest + service worker). Sin backend por ahora.
+
+## Estructura
+
+```
+src/
+  App.tsx                 router por hash (#/home, #/plan?day=1, …) + tabbar
+  screens/                Inicio, Plan, Escanear, Recetas, Historial
+  components/             TopBar, TabBar, GlucoseChart, SettingsSheet, Icon
+  data/types.ts           Paciente, Lectura, Comida, Actividad, Nota
+  data/demo.ts            pacientes y planes de demo
+  sources/                GlucoseSource (abstracción) + DemoSource
+  lib/                    estadísticas (TIR, promedio, bajas, tendencia) y fechas
+  i18n/                   es / en / da
+  state/                  contexto (paciente, tema, idioma) y hooks
+```
+
+## Estado
+
+- [x] **Paso 1**: esqueleto de la PWA con las 5 pestañas y datos de demo, modo claro/oscuro, ES/EN/DA y selector de pacientes.
+- [ ] Paso 2: Plan del día editable y registro manual (IndexedDB)
+- [ ] Paso 3: escaneo de comida con IA y código de barras
+- [ ] Paso 4: historial y patrones (AGP, PDF)
+- [ ] Paso 5: Dexcom y Apple Salud / Health Connect
+- [ ] Paso 6: avisos legales, cuentas y tiendas
