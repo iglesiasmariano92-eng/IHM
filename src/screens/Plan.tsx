@@ -2,9 +2,12 @@ import { useState } from 'react';
 import { useApp } from '../state/AppContext';
 import { demoDays, demoPlan } from '../data/demo';
 import { fmtTime } from '../lib/time';
+import { useAlerts } from '../state/useAlerts';
+import { ExerciseCheck } from '../components/ExerciseCheck';
 
 export function Plan({ initialDay }: { initialDay: number }) {
-  const { t, f, patient, locale } = useApp();
+  const { t, f, patient, locale, ketones } = useApp();
+  const { recent } = useAlerts();
   const days = demoDays(5);
   const [sel, setSel] = useState(Math.min(Math.max(initialDay, 0), days.length - 1));
   const items = demoPlan(patient.id, days[sel]);
@@ -77,7 +80,7 @@ export function Plan({ initialDay }: { initialDay: number }) {
           <div className="placeholder">{t.plan.empty}</div>
         )}
 
-        {sport && <div className="notice">{f(t.plan.activityAlert, { act: sport.title.toLowerCase() })}</div>}
+        {sport && <ExerciseCheck activity={sport} last={recent?.[recent.length - 1]} ketones={ketones} />}
 
         <div className="btn-row">
           <button className="btn primary" disabled title={t.plan.comingSoon}>{t.plan.add}</button>

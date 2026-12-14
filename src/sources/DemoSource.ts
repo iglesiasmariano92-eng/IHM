@@ -15,6 +15,27 @@ function bump(tMin: number, startMin: number, peak: number, durMin: number): num
   return peak * x * Math.exp(1 - x * 2) * 2;
 }
 
+/** Escenario de demo para probar alertas y flujos (baja, alta sostenida). */
+export type DemoScenario = 'normal' | 'low' | 'high';
+let scenario: DemoScenario = 'normal';
+export function setDemoScenario(s: DemoScenario): void {
+  scenario = s;
+}
+
+function scenarioOverride(time: number, base: number): number {
+  const ago = (Date.now() - time) / MIN;
+  if (scenario === 'low' && ago <= 40) {
+    // Baja que viene cayendo en los últimos 40 min y llega a ~62 mg/dL en los últimos 10.
+    const k = Math.min(1, (40 - ago) / 30);
+    return base + (62 - base) * k;
+  }
+  if (scenario === 'high' && ago <= 200) {
+    const k = Math.min(1, (200 - ago) / 40);
+    return base + (275 - base) * k;
+  }
+  return base;
+}
+
 function valueAt(time: number, patientSeed: number): number {
   const day = startOfDay(time);
   const dayIdx = Math.floor(day / (24 * HOUR));
@@ -28,8 +49,9 @@ function valueAt(time: number, patientSeed: number): number {
   v += bump(m, 17.5 * 60, 35, 60); // merienda
   v -= bump(m, 18.5 * 60, 40 + j * 25, 55); // natación
   v += bump(m, 20.5 * 60, 60, 80); // cena
+  v = scenarioOverride(time, v);
   v += (noise(time / (5 * MIN) + patientSeed) - 0.5) * 6;
-  return Math.round(Math.max(48, Math.min(320, v)));
+  return Math.round(Math.max(40, Math.min(400, v)));
 }
 
 export class DemoSource implements GlucoseSource {

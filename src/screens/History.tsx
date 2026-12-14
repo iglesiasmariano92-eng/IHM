@@ -1,17 +1,42 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useApp } from '../state/AppContext';
 import { useReadings } from '../state/useReadings';
-import { average, lowEpisodes, timeInRange } from '../lib/stats';
+import { a1cToMmolMol, agp, average, coefficientOfVariation, gmi, lowsBySlot, lowsPerWeek, rangeBreakdown, timeInRange, type RangeBreakdown } from '../lib/stats';
+import { fmtGlucose, fmtThreshold, unitLabel } from '../lib/units';
+import { TITR, METRICS_DAYS } from '../lib/ispad';
 import { DAY, MIN, startOfDay } from '../lib/time';
+import { AgpChart } from '../components/AgpChart';
 
-/** Historial: resumen de 7/14/30 días sobre los datos de demo. AGP y patrones en el paso 4. */
+/** Historial: métricas de ISPAD sobre 7/14/30 días, AGP y bajas por franja. */
 export function History() {
-  const { t, f, patient } = useApp();
-  const [range, setRange] = useState(14);
+  const { t, f, patient, unit, locale } = useApp();
+  const [range, setRange] = useState(METRICS_DAYS);
   const now = Math.floor(Date.now() / (5 * MIN)) * 5 * MIN;
   const from = startOfDay(now) - (range - 1) * DAY;
   const rs = useReadings(patient, from, now) ?? [];
-  const lows = lowEpisodes(rs, patient.rangeLow);
+  const tg = patient.targets;
+
+  const m = useMemo(() => ({
+    br: rangeBreakdown(rs, tg),
+    avg: average(rs),
+    cv: coefficientOfVariation(rs),
+    gmi: gmi(rs),
+    lpw: lowsPerWeek(rs, tg.low, from, now),
+    slots: lowsBySlot(rs, tg.low),
+    agp: agp(rs),
+    titr: timeInRange(rs, TITR.low, TITR.high)
+  }), [rs, tg, from, now]);
+
+  const g = (v: number) => fmtThreshold(v, unit, locale);
+  const u = unitLabel(unit);
+  const rows: { k: keyof RangeBreakdown; label: string; goal: string; ok: boolean }[] = [
+    { k: 'veryHigh', label: f(t.history.labels.veryHigh, { v: g(tg.veryHigh) }), goal: `<${tg.tar250Goal} %`, ok: m.br.veryHigh < tg.tar250Goal },
+    { k: 'high', label: f(t.history.labels.high, { lo: g(tg.high), hi: g(tg.veryHigh) }), goal: `<${tg.tarGoal} %`, ok: m.br.high + m.br.veryHigh < tg.tarGoal },
+    { k: 'inRange', label: f(t.history.labels.inRange, { lo: g(tg.low), hi: g(tg.high) }), goal: `>${tg.tirGoal} %`, ok: m.br.inRange > tg.tirGoal },
+    { k: 'low', label: f(t.history.labels.low, { lo: g(tg.veryLow), hi: g(tg.low) }), goal: `<${tg.tbrGoal} %`, ok: m.br.low + m.br.veryLow < tg.tbrGoal },
+    { k: 'veryLow', label: f(t.history.labels.veryLow, { v: g(tg.veryLow) }), goal: `<${tg.tbr54Goal} %`, ok: m.br.veryLow < tg.tbr54Goal }
+  ];
+  const pct = (v: number) => `${v.toLocaleString(locale, { maximumFractionDigits: 1 })} %`;
 
   return (
     <>
@@ -22,12 +47,70 @@ export function History() {
             <button key={n} aria-pressed={range === n} onClick={() => setRange(n)}>{f(t.history.days, { n })}</button>
           ))}
         </div>
-        <div className="stats">
-          <div className="stat"><div className="v ok">{timeInRange(rs, patient.rangeLow, patient.rangeHigh)}%</div><div className="l">{t.history.tir}</div></div>
-          <div className="stat"><div className="v">{average(rs) || '–'}</div><div className="l">{t.history.avg} mg/dL</div></div>
-          <div className="stat"><div className={`v ${lows.count ? 'warn' : ''}`}>{lows.count}</div><div className="l">{t.history.lows}</div></div>
+        {range !== METRICS_DAYS && <p className="fine" style={{ textAlign: 'left' }}>{t.history.window}</p>}
+
+        <section className="card">
+          <h2 className="card-title">{t.history.ranges}</h2>
+          <div className="tir">
+            <div className="tir-bar" aria-hidden="true">
+              {rows.map((r) => <div key={r.k} className={`seg-${r.k}`} style={{ flexGrow: Math.max(m.br[r.k], 0.4) }} />)}
+            </div>
+            <ul className="tir-rows">
+              {rows.map((r) => (
+                <li key={r.k}>
+                  <span className={`sw seg-${r.k}`} aria-hidden="true" />
+                  <span className="grow">{r.label}</span>
+                  <strong>{pct(m.br[r.k])}</strong>
+                  <span className={`goal ${r.ok ? 'ok' : 'warn'}`} title={r.ok ? t.history.met : t.history.notMet}>
+                    {f(t.history.goal, { g: r.goal })}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <div className="stats two">
+          <div className="stat"><div className="v">{rs.length ? fmtGlucose(m.avg, unit, locale) : '–'}</div><div className="l">{t.history.avg} {u}</div></div>
+          <div className="stat">
+            <div className="v">{m.gmi.toLocaleString(locale)} %</div>
+            <div className="l">{t.history.gmi} · {a1cToMmolMol(m.gmi)} mmol/mol</div>
+          </div>
+          <div className="stat">
+            <div className={`v ${m.cv <= tg.cvGoal ? 'ok' : 'warn'}`}>{m.cv.toLocaleString(locale)} %</div>
+            <div className="l">{t.history.cv} · {f(t.history.goal, { g: `≤${tg.cvGoal} %` })}</div>
+          </div>
+          <div className="stat">
+            <div className={`v ${m.lpw ? 'warn' : ''}`}>{m.lpw.toLocaleString(locale)}</div>
+            <div className="l">{t.history.lowsWeek}</div>
+          </div>
+          {patient.age < TITR.underAge && (
+            <div className="stat">
+              <div className={`v ${m.titr > TITR.goal ? 'ok' : 'warn'}`}>{m.titr} %</div>
+              <div className="l">{t.history.titr} · {t.history.titrNote}</div>
+            </div>
+          )}
         </div>
-        <h2 className="section-title">{t.history.agp}</h2>
+        <p className="fine" style={{ textAlign: 'left' }}>{t.history.gmiNote}</p>
+
+        <section className="card">
+          <h2 className="card-title">{t.history.agp}</h2>
+          <AgpChart points={m.agp} low={tg.low} high={tg.high} unit={unit} locale={locale} label={t.history.agp} />
+          <div className="muted" style={{ fontSize: 11 }}>{t.history.agpLegend} · {u}</div>
+        </section>
+
+        <section className="card">
+          <h2 className="card-title">{t.history.bySlot}</h2>
+          <div className="slots">
+            {(Object.keys(m.slots) as (keyof typeof m.slots)[]).map((s) => (
+              <div key={s} className="slot">
+                <div className={`v ${m.slots[s] ? 'warn' : ''}`}>{m.slots[s]}</div>
+                <div className="l">{t.history.slots[s]}</div>
+              </div>
+            ))}
+          </div>
+        </section>
+
         <div className="placeholder">{t.history.comingSoon}</div>
       </main>
     </>

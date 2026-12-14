@@ -3,16 +3,18 @@ import type { Dict } from './es';
 export const da: Dict = {
   appName: 'glucly',
   tabs: { home: 'Hjem', plan: 'Plan', scan: 'Scan mad', recipes: 'Opskrifter', history: 'Historik' },
-  status: { inRange: 'I mål', high: 'Høj', low: 'Lav' },
+  status: { veryLow: 'Meget lav', low: 'Lav', inRange: 'I mål', high: 'Høj', veryHigh: 'Meget høj' },
   trend: {
     risingFast: 'stiger hurtigt', rising: 'stiger', steady: 'stabil',
     falling: 'falder', fallingFast: 'falder hurtigt', unknown: 'ingen tendens'
   },
+  disclaimer:
+    'Denne information er vejledende og erstatter ikke anvisningerne fra dit barns diabetesteam. Insulindoser, mål og sygedagsplanen fastsættes af lægen. Ring til det lokale alarmnummer ({n}) i en nødsituation.',
   home: {
     minutesAgo: 'For {n} min siden',
     todayCurve: 'Dagens glukosekurve',
     tir: 'Tid i mål i dag',
-    avg: 'Gennemsnit mg/dL',
+    avg: 'Gennemsnit',
     lows: 'Lave i dag',
     lowsNear: 'Lav omkring {v}',
     noLows: 'Ingen lave i dag',
@@ -22,7 +24,106 @@ export const da: Dict = {
     inMin: 'om {n} min',
     planTomorrow: 'Planlæg i morgen',
     noData: 'Ingen målinger endnu',
-    sensorNote: 'Glucly-advarsler erstatter ikke sensorens alarmer.'
+    sensorNote: 'Glucly-advarsler erstatter ikke sensorens alarmer.',
+    quick: { hypo: 'Hvis lav', sick: 'Syg eller ketoner', learn: 'Lær' },
+    moreAlerts: '+{n} advarsler mere'
+  },
+  alerts: {
+    title: 'Advarsler',
+    none: 'Ingen advarsler lige nu.',
+    sensorNote: 'Advarslerne supplerer sensorens alarmer (Libre/Dexcom); de erstatter dem ikke.',
+    priority: { urgent: 'Akut', high: 'Høj', medium: 'Mellem', low: 'Påmindelse' },
+    items: {
+      veryLow: { title: 'Meget lav glukose', body: 'Under {v}. Behandl nu med hurtigt sukker og giv omsorgspersonerne besked.' },
+      low: { title: 'Lav glukose', body: 'Giv hurtigt sukker og mål igen om 15 min.' },
+      hypoRecheck: { title: 'Mål igen om {n} min', body: 'Du har registreret hurtigt sukker. Vent og mål igen.' },
+      repeatTreatment: { title: 'Stadig lav', body: 'Der er gået 15 min, og den er stadig lav: gentag behandlingen.' },
+      fallingNear: { title: 'Falder omkring {v}', body: 'Pilen viser fald. Tjek glukosen og hav hurtigt sukker parat.' },
+      checkKetones: { title: 'Mål ketoner i blodet', body: 'Over {v} i mere end 2 t.' },
+      ketonesHigh: { title: 'Ketoner {v} mmol/L', body: 'Ring til diabetesteamet.' },
+      ketonesEmergency: { title: 'Ketoner {v} mmol/L', body: 'Tag på skadestuen eller ring {n}.' },
+      noData: { title: 'Ingen sensordata', body: 'Tjek sensoren eller mål i fingeren.' },
+      supplyDue: { title: '{label}', body: 'Udløber eller skal skiftes om {n} dage.' },
+      supplyOverdue: { title: '{label}', body: 'Udløbet eller overskredet.' },
+      nightWatch: { title: 'Hold øje med natten', body: 'Efter {act} er risikoen for lavt blodsukker høj i op til 24 t.' }
+    },
+    actions: { hypo: 'Se trin', sick: 'Registrér ketoner', callTeam: 'Ring til teamet', emergency: 'Ring {n}', sensor: 'OK', supplies: 'Se udstyr' }
+  },
+  hypo: {
+    title: 'Hvis lav',
+    subtitle: 'Trin for trin efter den plan, familien har lagt ind med lægen.',
+    now: 'Nu',
+    conscious: 'Hvis barnet er ved bevidsthed og kan synke',
+    step1: 'Giv {g} g hurtigt sukker: {foods}.',
+    step1Aid: 'Med det automatiske system i auto-tilstand siger planen {g} g.',
+    step2: 'Mål igen efter 15 minutter. Hvis stadig under {v}, gentag.',
+    step3: 'Når barnet er kommet sig, og der er over en time til næste måltid, giv en snack med kulhydrat.',
+    step4: 'Registrér episoden: tid, værdi og sandsynlig årsag.',
+    gave: 'Jeg har givet hurtigt sukker',
+    gaveAgain: 'Givet igen',
+    timer: 'Mål igen om',
+    timerDone: 'Tid til at måle igen',
+    nextMeal: 'Næste måltid: {title} kl. {time}',
+    snackNeeded: 'Over 1 t til: giv en snack med kulhydrat.',
+    snackNotNeeded: 'Under 1 t til måltidet.',
+    resolved: 'Tilbage i mål',
+    cause: 'Sandsynlig årsag?',
+    causes: { exercise: 'Motion', lessFood: 'Spiste mindre', delayedMeal: 'Forsinket måltid', night: 'Nat', other: 'Andet', unknown: 'Ved ikke' },
+    unconscious: 'Hvis barnet er bevidstløst, har kramper eller ikke kan synke',
+    unc1: 'Giv intet gennem munden.',
+    unc2: 'Læg barnet i sideleje.',
+    unc3: 'Giv glukagon: {kind}, {dose} (lægens plan).',
+    unc4: 'Ring {n}.',
+    call: 'Ring {n}',
+    glucagonKinds: { injectable: 'injektion', nasal: 'næsespray' },
+    glucagonWhere: 'Hvor det er: {where}',
+    signs: 'Sådan viser det sig',
+    signsBody: 'Rysten, sved, bleghed, sult, svimmelhed, hovedpine, humør- eller adfærdsændringer, gråd uden grund, forvirring. Hos små børn kan en pludselig adfærdsændring være det eneste tegn. Der kan også være ingen symptomer.',
+    sensorLag: 'Sensoren er 5–15 min forsinket: hvis symptomerne ikke passer med værdien, så bekræft med et fingerprik.',
+    planFrom: 'Værdier lagt ind af familien efter lægens anvisninger. Glucly beregner dem ikke.',
+    log: 'Registrerede lave'
+  },
+  sick: {
+    title: 'Syg eller ketoner',
+    golden: 'Gylden regel: stop aldrig insulinen helt, heller ikke hvis barnet ikke spiser.',
+    goal: 'Mål under sygdom: glukose mellem {lo} og {hi} og ketoner i blodet under 0,6 mmol/L.',
+    measure: 'Registrér ketoner i blodet',
+    measurePlaceholder: 'mmol/L',
+    save: 'Gem',
+    last: 'Seneste måling: {v} mmol/L · {time}',
+    none: 'Ingen målinger endnu.',
+    zones: {
+      normal: { range: 'Under 0,6', what: 'Normal', todo: 'Fortsæt med at måle.' },
+      mild: { range: '0,6 til 1,4', what: 'Let ketose', todo: 'Ekstra insulin efter lægens plan, væske, mål hver 1–2 t.' },
+      risk: { range: '1,5 til 2,9', what: 'Risiko for ketoacidose', todo: 'Ekstra insulin efter planen og ring til diabetesteamet.' },
+      dka: { range: '3 eller mere', what: 'Sandsynlig ketoacidose', todo: 'Skadestuen.' }
+    },
+    fluids: 'Væske',
+    fluidsSugary: 'Glukose under {v}: væske med sukker.',
+    fluidsPlain: 'Glukose over {v}: væske uden sukker (vand, bouillon).',
+    pump: 'Med pumpe eller automatisk system: stiger glukosen uden forklaring, og der er ketoner, kan kateteret svigte. Korrigér med pen, skift sættet, og sæt systemet i manuel tilstand, indtil det er løst (efter planen).',
+    whenCall: 'Ring til teamet eller tag på skadestuen, hvis',
+    whenCallItems: [
+      'Barnet kaster op i mere end 2 timer, især hvis det er lille.',
+      'Ketonerne forbliver over 1,5 mmol/L trods ekstra insulin og væske.',
+      'Glukosen bliver ved med at stige trods ekstra doser eller ikke kan holdes over 70 mg/dL.',
+      'Der kommer acetoneånde, hurtig vejrtrækning, mavesmerter eller sløvhed.',
+      'I er udmattede eller ved ikke, hvad I skal gøre.'
+    ],
+    dkaTitle: 'Tag straks på skadestuen, hvis der kommer',
+    dkaItems: [
+      'Opkast, der ikke stopper, især hos små børn.',
+      'Mavesmerter.',
+      'Hurtig eller dyb vejrtrækning.',
+      'Ånde, der lugter af frugt eller acetone.',
+      'Sløvhed, forvirring eller svær at vække.',
+      'Ketoner i blodet på 3 mmol/L eller mere.'
+    ],
+    vomitNote: 'Opkast med mavesmerter uden diarré hos et barn med diabetes behandles som ketoacidose, indtil andet er bevist.',
+    kit: 'Sygedagsudstyr',
+    kitItems: ['Ketonstrimler til blod', 'Hurtig glukose', 'Glukagon', 'Væske med og uden sukker', 'Termometer', 'Lægens skriftlige plan'],
+    callTeam: 'Ring til teamet',
+    callEmergency: 'Ring {n}'
   },
   plan: {
     title: 'Dagens plan',
@@ -36,6 +137,27 @@ export const da: Dict = {
     empty: 'Intet planlagt denne dag.',
     comingSoon: 'Kommer i næste trin.'
   },
+  exercise: {
+    title: 'Før {act}',
+    now: 'Glukose nu: {v}',
+    eat: 'Under {v}: spis kulhydrat og vent, til den stiger, før start.',
+    ideal: 'Mellem {lo} og {hi}: ideelt område at starte i.',
+    between: 'Mellem {lo} og {hi}: man kan starte, hold øje med pilen og hav hurtigt sukker parat.',
+    aboveIdeal: 'Mellem {lo} og {hi}: over det ideelle område. Følg lægens plan og hold øje med pilen.',
+    measureKetones: 'Over {v}: mål ketoner før start.',
+    onlyMild: 'Over {v} med ketoner på 1,4 eller mindre: kun let aerob motion.',
+    ketonesMild: 'Ketoner {v} mmol/L: løs det før motion.',
+    ketonesHigh: 'Ketoner {v} mmol/L: ingen motion.',
+    tips: [
+      'Hav altid hurtig glukose og måleren ved hånden.',
+      'Med automatisk system: slå motionstilstand til 1–2 t før.',
+      'Reducér bolus til forrige måltid eller basal kun efter teamets plan.',
+      'Hold øje med natten: risikoen for lavt blodsukker er høj i 24 t efter lang motion.'
+    ],
+    aerobic: 'Aerob: sænker normalt glukosen.',
+    anaerobic: 'Kort og intens: kan hæve den.',
+    mixed: 'Blandet: kan gå op eller ned.'
+  },
   intensity: { low: 'Lav', medium: 'Mellem', high: 'Høj' },
   intensityLong: { low: 'lav intensitet', medium: 'mellem intensitet', high: 'høj intensitet' },
   scan: {
@@ -44,35 +166,75 @@ export const da: Dict = {
     camera: 'Brug kameraet',
     gallery: 'Vælg fra galleri',
     barcode: 'Stregkode',
-    disclaimer: 'Estimater er vejledende. Tjek altid etiketten og følg lægens anvisninger.'
+    disclaimer: 'Estimater er vejledende og kan altid rettes. Tjek etiketten og følg lægens anvisninger.',
+    portions: '1 portion = 10 g kulhydrat (Spanien og Argentina).',
+    fatProtein: 'Fedt og protein forsinker stigningen: en pizza kan hæve glukosen flere timer senere.'
   },
   recipes: {
     title: 'Opskrifter',
     filters: { le15: '≤15 g', r15: '15–30 g', r30: '30–45 g', sport: 'Før sport', kids: 'Til børn' },
     slots: { breakfast: 'Morgenmad', snack: 'Mellemmåltid', lunch: 'Frokost', afternoon: 'Eftermiddag', dinner: 'Aftensmad' },
     ifLow: 'Hvis den er lav',
-    ifLowBody: 'Her vises det, familien har lagt ind efter lægens plan. Glucly foreslår ingen værdier.',
-    perServing: 'g kulhydrat pr. portion'
+    ifLowBody: 'Lægens plan: {g} g hurtigt sukker. {foods}.',
+    ifLowCta: 'Se trin for trin',
+    perServing: 'g kulhydrat pr. portion',
+    noSpecial: 'Der er ikke brug for særlig diæt eller “diabetesprodukter”: det vigtige er at vide, hvor mange kulhydrater barnet spiser.'
   },
   history: {
     title: 'Historik og mønstre',
-    tir: 'Tid i mål',
-    avg: 'Gennemsnit',
-    lows: 'Lave',
     days: '{n} dage',
-    agp: 'Gennemsnitlig døgnprofil',
-    comingSoon: 'Mønstre, logbog og PDF til lægen kommer i trin 4.'
+    window: 'Sensormålinger vurderes over 14 dage.',
+    ranges: 'Tid i områder',
+    goal: 'Mål {g}',
+    labels: {
+      veryHigh: 'Meget høj (>{v})',
+      high: 'Høj ({lo}–{hi})',
+      inRange: 'I mål ({lo}–{hi})',
+      low: 'Lav ({lo}–{hi})',
+      veryLow: 'Meget lav (<{v})'
+    },
+    avg: 'Gennemsnit',
+    gmi: 'Estimeret HbA1c',
+    gmiNote: 'Estimat (GMI) ud fra sensorens gennemsnit. Erstatter ikke blodprøven.',
+    cv: 'Variation (CV)',
+    lowsWeek: 'Lave pr. uge',
+    titr: 'Tid mellem 70 og 140',
+    titrNote: 'Rimeligt mål under 7 år: over 50 %.',
+    agp: 'Gennemsnitlig døgnprofil (AGP)',
+    agpLegend: 'Median, 25–75 % og 5–95 %',
+    bySlot: 'Lave efter tidspunkt',
+    slots: { night: 'Nat', morning: 'Morgen', afternoon: 'Eftermiddag', evening: 'Aften' },
+    met: 'Opfyldt',
+    notMet: 'Gennemgå med lægen',
+    comingSoon: 'Automatiske mønstre, logbog og PDF til lægen kommer i trin 4.'
   },
-  common: { gHC: 'g KH', min: 'min', demo: 'Demodata', soon: 'Kommer snart', close: 'Luk' },
+  learn: {
+    title: 'Lær',
+    subtitle: 'Guide til familier baseret på ISPAD 2022/2024.',
+    review: 'Teksterne skal gennemgås af en børneendokrinolog før udgivelse.',
+    onlySpanish: 'Indholdet findes indtil videre kun på spansk; oversættelserne afventer lægelig gennemgang.',
+    sources: 'Kilder',
+    back: 'Lær'
+  },
+  common: { gHC: 'g KH', min: 'min', demo: 'Demodata', soon: 'Kommer snart', close: 'Luk', back: 'Tilbage', save: 'Gem' },
   settings: {
     title: 'Profil og indstillinger',
     patients: 'Patienter',
     age: '{n} år',
-    range: 'Mål {lo}–{hi} mg/dL',
+    range: 'Mål {lo}–{hi} {u}',
     theme: 'Tema',
     themes: { system: 'System', light: 'Lys', dark: 'Mørk' },
     language: 'Sprog',
+    unit: 'Glukoseenhed',
+    targets: 'Mål (ISPAD som standard, fastsættes af lægen)',
+    targetsList: 'I mål {lo}–{hi} {u} over {tir} % · under {lo} under {tbr} % · under {vlo} under {tbr54} % · over {hi} under {tar} % · over {vhi} under {tar250} % · CV ≤ {cv} %',
+    therapy: { pens: 'Penne', pump: 'Pumpe', aid: 'Automatisk system' },
+    emergency: 'Alarm: {n} · Diabetesteam: {team}',
+    supplies: 'Udstyr',
+    supplyIn: 'om {n} dage',
+    supplyOverdue: 'udløbet',
+    demo: 'Demoscenarie',
+    scenarios: { normal: 'Normal', low: 'Lav', high: 'Vedvarende høj' },
     legal: 'Glucly beregner eller foreslår ikke insulindoser. Mål og grænser indtastes af familien efter lægens anvisninger.'
-  },
-  alerts: 'Advarsler'
+  }
 };

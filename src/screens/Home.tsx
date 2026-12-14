@@ -1,17 +1,22 @@
 import { useMemo } from 'react';
 import { useApp } from '../state/AppContext';
 import { useReadings } from '../state/useReadings';
+import { useAlerts } from '../state/useAlerts';
 import { navigate } from '../state/router';
 import { average, lowEpisodes, statusOf, timeInRange, trendFrom } from '../lib/stats';
+import { fmtGlucose, fmtThreshold, unitLabel } from '../lib/units';
 import { HOUR, MIN, startOfDay } from '../lib/time';
 import { demoPlan } from '../data/demo';
 import { GlucoseChart } from '../components/GlucoseChart';
 import { Icon, TrendArrow } from '../components/Icon';
 import { TopBar } from '../components/TopBar';
+import { AlertCard } from '../components/AlertCard';
 import { PlanRow } from './PlanRow';
 
 export function Home() {
-  const { t, f, patient, locale } = useApp();
+  const { t, f, patient, locale, unit } = useApp();
+  const { alerts } = useAlerts();
+  const tg = patient.targets;
   // Ventana fija por minuto para que el hook no se recalcule en cada render.
   const now = Math.floor(Date.now() / MIN) * MIN;
   const dayStart = startOfDay(now);
@@ -21,56 +26,64 @@ export function Home() {
 
   const last = readings?.[readings.length - 1];
   const trend = readings ? trendFrom(readings) : 'unknown';
-  const status = last ? statusOf(last.mgdl, patient.rangeLow, patient.rangeHigh) : null;
-  const lows = lowEpisodes(today, patient.rangeLow);
+  const status = last ? statusOf(last.mgdl, tg) : null;
+  const lows = lowEpisodes(today, tg.low);
   const ago = last ? Math.max(0, Math.round((Date.now() - last.time) / MIN)) : 0;
+  const ok = status === 'inRange';
 
   const upcoming = demoPlan(patient.id, now).filter((i) => i.time > now).slice(0, 2);
   const until = (t0: number) => {
     const m = Math.round((t0 - now) / MIN);
     return m < 60 ? f(t.home.inMin, { n: m }) : f(t.home.inH, { n: Math.round(m / 60) });
   };
+  const top = alerts.filter((a) => a.priority !== 'low');
 
   return (
     <>
-      <TopBar />
+      <TopBar alerts={alerts} />
       <main className="screen" style={{ marginTop: 12 }}>
+        {top[0] && <AlertCard alert={top[0]} compact />}
+
         <section className="hero" aria-live="polite">
           <div className="hero-top">
             <div className="hero-sub">{patient.name} · {patient.sensorLabel} · {t.common.demo}</div>
-            {status && <div className={`pill ${status === 'inRange' ? '' : 'warn'}`}>{t.status[status]}</div>}
+            {status && <div className={`pill ${ok ? '' : 'warn'}`}>{t.status[status]}</div>}
           </div>
           {last ? (
             <>
               <div className="hero-value">
-                <div className="num">{last.mgdl}</div>
-                <div className="unit">mg/dL</div>
-                <TrendArrow trend={trend} label={t.trend[trend]}
-                  color={status === 'inRange' ? 'var(--hero-accent)' : 'var(--hero-warn)'} />
+                <div className="num">{fmtGlucose(last.mgdl, unit, locale)}</div>
+                <div className="unit">{unitLabel(unit)}</div>
+                <TrendArrow trend={trend} label={t.trend[trend]} color={ok ? 'var(--hero-accent)' : 'var(--hero-warn)'} />
               </div>
               <div className="hero-meta">{f(t.home.minutesAgo, { n: ago })} · {t.trend[trend]}</div>
             </>
           ) : (
             <div className="hero-value"><div className="unit">{t.home.noData}</div></div>
           )}
-          <GlucoseChart readings={readings ?? []} from={from} to={now} low={patient.rangeLow} high={patient.rangeHigh}
-            label={t.home.todayCurve} locale={locale} />
+          <GlucoseChart readings={readings ?? []} from={from} to={now} low={tg.low} high={tg.high} label={t.home.todayCurve} locale={locale} />
         </section>
 
         <div className="stats">
-          <div className="stat"><div className="v ok">{timeInRange(today, patient.rangeLow, patient.rangeHigh)}%</div><div className="l">{t.home.tir}</div></div>
-          <div className="stat"><div className="v">{average(today) || '–'}</div><div className="l">{t.home.avg}</div></div>
+          <div className="stat"><div className="v ok">{timeInRange(today, tg.low, tg.high)}%</div><div className="l">{t.home.tir}</div></div>
+          <div className="stat"><div className="v">{today.length ? fmtGlucose(average(today), unit, locale) : '–'}</div><div className="l">{t.home.avg} {unitLabel(unit)}</div></div>
           <div className="stat">
             <div className={`v ${lows.count ? 'warn' : ''}`}>{lows.count}</div>
-            <div className="l">{lows.count && lows.minValue ? f(t.home.lowsNear, { v: lows.minValue }) : t.home.noLows}</div>
+            <div className="l">{lows.count && lows.minValue ? f(t.home.lowsNear, { v: fmtThreshold(lows.minValue, unit, locale) }) : t.home.noLows}</div>
           </div>
         </div>
+
+        <nav className="quick" aria-label={t.learn.title}>
+          <a href="#/hypo" className="quick-item"><span className="badge-icon food"><Icon name="candy" size={20} /></span>{t.home.quick.hypo}</a>
+          <a href="#/sick" className="quick-item"><span className="badge-icon food"><Icon name="drop" size={20} /></span>{t.home.quick.sick}</a>
+          <a href="#/learn" className="quick-item"><span className="badge-icon move"><Icon name="book" size={20} /></span>{t.home.quick.learn}</a>
+        </nav>
 
         <h2 className="section-title">{t.home.next}</h2>
         {upcoming.length ? (
           upcoming.map((it) => <PlanRow key={it.id} item={it} right={until(it.time)} />)
         ) : (
-          <div className="card s" style={{ fontSize: 13, color: 'var(--muted)' }}>{t.home.nothingNext}</div>
+          <div className="card" style={{ fontSize: 13, color: 'var(--muted)' }}>{t.home.nothingNext}</div>
         )}
 
         <button className="btn primary" onClick={() => navigate('plan', { day: '1' })}>

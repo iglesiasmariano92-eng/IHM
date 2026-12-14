@@ -17,6 +17,10 @@ export function Scan() {
           <button className="btn secondary" disabled><Icon name="barcode" size={18} style={{ marginRight: 6 }} />{t.scan.barcode}</button>
         </div>
         <div className="notice">{t.scan.disclaimer}</div>
+        <ul className="body-list muted">
+          <li>{t.scan.portions}</li>
+          <li>{t.scan.fatProtein}</li>
+        </ul>
         <p className="fine">{t.common.soon}</p>
       </main>
     </>

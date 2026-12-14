@@ -1,20 +1,69 @@
 /**
  * Modelo de datos de Glucly.
- * Regla de seguridad: no hay ningún campo de dosis de insulina. Los rangos y la meta
- * de hidratos los carga la familia según lo que indica su médica.
+ * Regla de seguridad: no hay ningún campo de dosis de insulina ni nada que la app calcule.
+ * Los rangos, la meta de hidratos, el plan para bajas y el de glucagón los carga la familia
+ * según lo que indica su médica. Las lecturas se guardan siempre en mg/dL.
  */
 
 export type Trend = 'risingFast' | 'rising' | 'steady' | 'falling' | 'fallingFast' | 'unknown';
+
+/** Objetivos glucémicos (mg/dL y %). Por defecto, los de ISPAD; editables por su médica. */
+export interface Targets {
+  low: number;
+  high: number;
+  veryLow: number;
+  veryHigh: number;
+  tirGoal: number;
+  tbrGoal: number;
+  tbr54Goal: number;
+  tarGoal: number;
+  tar250Goal: number;
+  cvGoal: number;
+}
+
+export type Therapy = 'pens' | 'pump' | 'aid';
+
+/** Lo que indicó su médica para tratar una baja. La app solo lo muestra. */
+export interface HypoPlan {
+  fastCarbsG: number;
+  foods: string;
+  /** Con sistema automatizado en modo automático suele bastar menos. */
+  aidFastCarbsG?: number;
+}
+
+/** Lo que indicó su médica sobre el glucagón. La app solo lo muestra. */
+export interface GlucagonPlan {
+  kind: 'injectable' | 'nasal';
+  dose: string;
+  locations: string;
+}
+
+export type SupplyKind = 'glucagon' | 'insulin' | 'sensor' | 'catheter' | 'ketoneStrips';
+
+/** Botiquín: vencimientos y cambios pendientes. */
+export interface Supply {
+  id: string;
+  kind: SupplyKind;
+  label: string;
+  /** Vencimiento o fecha del próximo cambio (epoch ms). */
+  due: number;
+}
 
 export interface Patient {
   id: string;
   name: string;
   age: number;
-  /** Rango objetivo indicado por su médica (mg/dL). */
-  rangeLow: number;
-  rangeHigh: number;
+  weightKg?: number;
+  targets: Targets;
   /** Meta diaria de hidratos indicada por su médica (g). */
   carbGoal: number;
+  therapy: Therapy;
+  hypoPlan: HypoPlan;
+  glucagon: GlucagonPlan;
+  /** Número de emergencias local (112 en Europa). */
+  emergencyNumber: string;
+  diabetesTeamPhone: string;
+  supplies: Supply[];
   /** Fuente de glucosa configurada (id de GlucoseSource). */
   sourceId: string;
   sensorLabel: string;
@@ -24,6 +73,25 @@ export interface Reading {
   time: number; // epoch ms
   mgdl: number;
   trend?: Trend;
+}
+
+export interface KetoneReading {
+  time: number;
+  mmol: number; // cetonas en sangre, siempre en mmol/L
+}
+
+export type HypoCause = 'exercise' | 'lessFood' | 'delayedMeal' | 'night' | 'other' | 'unknown';
+
+/** Episodio de baja registrado por la familia. */
+export interface HypoEvent {
+  id: string;
+  patientId: string;
+  start: number;
+  mgdl: number;
+  /** Momentos en que se dio azúcar rápido. */
+  treatments: number[];
+  resolvedAt?: number;
+  cause?: HypoCause;
 }
 
 export type MealSlot = 'breakfast' | 'snack' | 'lunch' | 'afternoon' | 'dinner';
@@ -49,6 +117,8 @@ export interface Activity {
   title: string;
   minutes: number;
   intensity: Intensity;
+  /** Aeróbico (correr, nadar, bici) suele bajar la glucosa; esfuerzos cortos e intensos pueden subirla. */
+  type: 'aerobic' | 'anaerobic' | 'mixed';
 }
 
 export interface Note {

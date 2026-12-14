@@ -1,16 +1,18 @@
 export const es = {
   appName: 'glucly',
   tabs: { home: 'Inicio', plan: 'Plan', scan: 'Escanear comida', recipes: 'Recetas', history: 'Historial' },
-  status: { inRange: 'En rango', high: 'Alta', low: 'Baja' },
+  status: { veryLow: 'Muy baja', low: 'Baja', inRange: 'En rango', high: 'Alta', veryHigh: 'Muy alta' },
   trend: {
     risingFast: 'subiendo rápido', rising: 'subiendo', steady: 'estable',
     falling: 'bajando', fallingFast: 'bajando rápido', unknown: 'sin tendencia'
   },
+  disclaimer:
+    'Esta información es educativa y no reemplaza las indicaciones del equipo de diabetes de tu hijo. Las dosis de insulina, los objetivos y el plan de días de enfermedad los define su médico. Ante una emergencia, llamá al número de emergencias local ({n}).',
   home: {
     minutesAgo: 'Hace {n} min',
     todayCurve: 'Curva de glucosa de hoy',
     tir: 'Tiempo en rango hoy',
-    avg: 'Promedio mg/dL',
+    avg: 'Promedio',
     lows: 'Bajas hoy',
     lowsNear: 'Baja cerca de {v}',
     noLows: 'Sin bajas hoy',
@@ -20,7 +22,106 @@ export const es = {
     inMin: 'en {n} min',
     planTomorrow: 'Planificar mañana',
     noData: 'Sin lecturas todavía',
-    sensorNote: 'Las alertas de Glucly no reemplazan las alarmas del sensor.'
+    sensorNote: 'Las alertas de Glucly no reemplazan las alarmas del sensor.',
+    quick: { hypo: 'Si está baja', sick: 'Enfermo o cetonas', learn: 'Aprender' },
+    moreAlerts: '+{n} avisos más'
+  },
+  alerts: {
+    title: 'Avisos',
+    none: 'No hay avisos ahora.',
+    sensorNote: 'Estos avisos complementan las alarmas del sensor (Libre/Dexcom); no las reemplazan.',
+    priority: { urgent: 'Urgente', high: 'Alta', medium: 'Media', low: 'Recordatorio' },
+    items: {
+      veryLow: { title: 'Glucosa muy baja', body: 'Por debajo de {v}. Tratá ya con azúcar rápido y avisá a los cuidadores.' },
+      low: { title: 'Glucosa baja', body: 'Dar azúcar rápido y volver a medir en 15 min.' },
+      hypoRecheck: { title: 'Volver a medir en {n} min', body: 'Ya registraste el azúcar rápido. Esperá y volvé a medir.' },
+      repeatTreatment: { title: 'Sigue baja', body: 'Pasaron 15 min y sigue baja: repetir el tratamiento.' },
+      fallingNear: { title: 'Bajando cerca de {v}', body: 'La flecha indica una caída. Mirá la glucosa y tené azúcar rápido a mano.' },
+      checkKetones: { title: 'Medir cetonas en sangre', body: 'Más de 2 h por encima de {v}.' },
+      ketonesHigh: { title: 'Cetonas {v} mmol/L', body: 'Llamar al equipo de diabetes.' },
+      ketonesEmergency: { title: 'Cetonas {v} mmol/L', body: 'Ir a urgencias o llamar al {n}.' },
+      noData: { title: 'Sin datos del sensor', body: 'Revisá el sensor o medí en el dedo.' },
+      supplyDue: { title: '{label}', body: 'Vence o toca cambiarlo en {n} días.' },
+      supplyOverdue: { title: '{label}', body: 'Ya venció o está pendiente.' },
+      nightWatch: { title: 'Vigilar la noche', body: 'Después de {act}, el riesgo de baja sigue alto hasta 24 h.' }
+    },
+    actions: { hypo: 'Ver pasos', sick: 'Registrar cetonas', callTeam: 'Llamar al equipo', emergency: 'Llamar al {n}', sensor: 'Entendido', supplies: 'Ver botiquín' }
+  },
+  hypo: {
+    title: 'Si está baja',
+    subtitle: 'Paso a paso según el plan que cargó la familia con su médica.',
+    now: 'Ahora',
+    conscious: 'Si está consciente y puede tragar',
+    step1: 'Dar {g} g de azúcar rápido: {foods}.',
+    step1Aid: 'Con el sistema automatizado en modo automático, su plan indica {g} g.',
+    step2: 'Volver a medir a los 15 minutos. Si sigue por debajo de {v}, repetir.',
+    step3: 'Cuando se recupere, si falta más de una hora para la comida, dar un snack con hidratos.',
+    step4: 'Registrar el episodio: hora, valor y causa probable.',
+    gave: 'Ya le di azúcar rápido',
+    gaveAgain: 'Le di otra vez',
+    timer: 'Volver a medir en',
+    timerDone: 'Es hora de volver a medir',
+    nextMeal: 'Próxima comida: {title} a las {time}',
+    snackNeeded: 'Falta más de 1 h: dar un snack con hidratos.',
+    snackNotNeeded: 'Falta menos de 1 h para la comida.',
+    resolved: 'Ya está en rango',
+    cause: '¿Causa probable?',
+    causes: { exercise: 'Ejercicio', lessFood: 'Comió menos', delayedMeal: 'Comida atrasada', night: 'Noche', other: 'Otra', unknown: 'No sé' },
+    unconscious: 'Si está inconsciente, convulsiona o no puede tragar',
+    unc1: 'No darle nada por boca.',
+    unc2: 'Ponerlo de costado.',
+    unc3: 'Aplicar glucagón: {kind}, {dose} (plan de su médica).',
+    unc4: 'Llamar al {n}.',
+    call: 'Llamar al {n}',
+    glucagonKinds: { injectable: 'inyectable', nasal: 'nasal' },
+    glucagonWhere: 'Dónde está: {where}',
+    signs: 'Cómo se nota',
+    signsBody: 'Temblor, sudor, palidez, hambre, mareo, dolor de cabeza, cambios de humor o de conducta, llanto sin motivo, confusión. En chicos pequeños, un cambio brusco de conducta puede ser la única señal. También puede no dar síntomas.',
+    sensorLag: 'El sensor tiene 5–15 min de retraso: si los síntomas no coinciden con el valor, confirmá con un pinchazo en el dedo.',
+    planFrom: 'Valores cargados por la familia según su médica. Glucly no los calcula.',
+    log: 'Bajas registradas'
+  },
+  sick: {
+    title: 'Enfermo o cetonas',
+    golden: 'Regla de oro: nunca suspender la insulina por completo, aunque no coma.',
+    goal: 'Objetivo durante la enfermedad: glucosa entre {lo} y {hi} y cetonas en sangre por debajo de 0,6 mmol/L.',
+    measure: 'Registrar cetonas en sangre',
+    measurePlaceholder: 'mmol/L',
+    save: 'Guardar',
+    last: 'Última medición: {v} mmol/L · {time}',
+    none: 'Todavía no hay mediciones.',
+    zones: {
+      normal: { range: 'Menos de 0,6', what: 'Normal', todo: 'Seguir controlando.' },
+      mild: { range: '0,6 a 1,4', what: 'Cetosis leve', todo: 'Insulina extra según el plan de su médica, líquidos, medir cada 1–2 h.' },
+      risk: { range: '1,5 a 2,9', what: 'Riesgo de cetoacidosis', todo: 'Insulina extra según el plan y llamar al equipo de diabetes.' },
+      dka: { range: '3 o más', what: 'Probable cetoacidosis', todo: 'Urgencias.' }
+    },
+    fluids: 'Líquidos',
+    fluidsSugary: 'Glucosa por debajo de {v}: líquidos con azúcar.',
+    fluidsPlain: 'Glucosa por encima de {v}: líquidos sin azúcar (agua, caldo).',
+    pump: 'Con bomba o sistema automatizado: si la glucosa sube sin explicación y hay cetonas, puede fallar el catéter. Se corrige con lapicera, se cambia el set y el sistema pasa a modo manual hasta que se resuelva (según su plan).',
+    whenCall: 'Llamar al equipo o ir a urgencias si',
+    whenCallItems: [
+      'Vomita durante más de 2 horas, sobre todo si es pequeño.',
+      'Las cetonas siguen por encima de 1,5 mmol/L pese a la insulina extra y los líquidos.',
+      'La glucosa sigue subiendo pese a las dosis extra, o no se logra mantener por encima de 70 mg/dL.',
+      'Aparece olor a acetona, respiración rápida, dolor de panza o somnolencia.',
+      'Están agotados o no saben qué hacer.'
+    ],
+    dkaTitle: 'Ir a urgencias de inmediato si aparece',
+    dkaItems: [
+      'Vómitos que no paran, sobre todo en chicos pequeños.',
+      'Dolor de panza.',
+      'Respiración rápida o profunda.',
+      'Aliento con olor a fruta o acetona.',
+      'Somnolencia, confusión o cuesta despertarlo.',
+      'Cetonas en sangre de 3 mmol/L o más.'
+    ],
+    vomitNote: 'Vómitos con dolor de panza sin diarrea en un chico con diabetes se tratan como cetoacidosis hasta demostrar lo contrario.',
+    kit: 'Botiquín de días de enfermedad',
+    kitItems: ['Tiras de cetonas en sangre', 'Glucosa rápida', 'Glucagón', 'Líquidos con y sin azúcar', 'Termómetro', 'Plan escrito de su médica'],
+    callTeam: 'Llamar al equipo',
+    callEmergency: 'Llamar al {n}'
   },
   plan: {
     title: 'Plan del día',
@@ -34,6 +135,27 @@ export const es = {
     empty: 'No hay nada planificado para este día.',
     comingSoon: 'Disponible en el próximo paso.'
   },
+  exercise: {
+    title: 'Antes de {act}',
+    now: 'Glucosa ahora: {v}',
+    eat: 'Por debajo de {v}: comer hidratos y esperar a que suba antes de empezar.',
+    ideal: 'Entre {lo} y {hi}: rango ideal para empezar.',
+    between: 'Entre {lo} y {hi}: se puede empezar mirando la flecha y con azúcar rápido a mano.',
+    aboveIdeal: 'Entre {lo} y {hi}: por encima del rango ideal. Seguí el plan de su médica y mirá la flecha.',
+    measureKetones: 'Por encima de {v}: medir cetonas antes de empezar.',
+    onlyMild: 'Por encima de {v} con cetonas de 1,4 o menos: solo ejercicio aeróbico suave.',
+    ketonesMild: 'Cetonas {v} mmol/L: resolver antes de hacer ejercicio.',
+    ketonesHigh: 'Cetonas {v} mmol/L: no hacer ejercicio.',
+    tips: [
+      'Tener siempre a mano glucosa rápida y el medidor.',
+      'Con sistema automatizado, activar el modo ejercicio 1–2 h antes.',
+      'Reducir el bolo de la comida previa o la basal solo según el plan del equipo.',
+      'Vigilar la noche: el riesgo de baja sigue alto hasta 24 h después de un esfuerzo largo.'
+    ],
+    aerobic: 'Aeróbico: suele bajar la glucosa.',
+    anaerobic: 'Corto e intenso: puede subirla.',
+    mixed: 'Mixto: puede subir o bajar.'
+  },
   intensity: { low: 'Baja', medium: 'Media', high: 'Alta' },
   intensityLong: { low: 'intensidad baja', medium: 'intensidad media', high: 'intensidad alta' },
   scan: {
@@ -42,37 +164,77 @@ export const es = {
     camera: 'Usar la cámara',
     gallery: 'Elegir de la galería',
     barcode: 'Código de barras',
-    disclaimer: 'Las estimaciones son orientativas. Confirmá siempre con la etiqueta y con lo que indicó su médica.'
+    disclaimer: 'Las estimaciones son orientativas y siempre se pueden editar. Confirmá con la etiqueta y con lo que indicó su médica.',
+    portions: '1 porción = 10 g de hidratos (España y Argentina).',
+    fatProtein: 'Las grasas y proteínas retrasan la subida: una pizza puede subir la glucosa horas después.'
   },
   recipes: {
     title: 'Recetas',
     filters: { le15: '≤15 g', r15: '15–30 g', r30: '30–45 g', sport: 'Antes de hacer deporte', kids: 'Para chicos' },
     slots: { breakfast: 'Desayuno', snack: 'Colación', lunch: 'Almuerzo', afternoon: 'Merienda', dinner: 'Cena' },
     ifLow: 'Si está baja',
-    ifLowBody: 'Acá va lo que la familia cargue según el plan de su médica. Glucly no sugiere valores.',
-    perServing: 'g HC por porción'
+    ifLowBody: 'Plan de su médica: {g} g de azúcar rápido. {foods}.',
+    ifLowCta: 'Ver paso a paso',
+    perServing: 'g HC por porción',
+    noSpecial: 'No hace falta una dieta especial ni productos "para diabéticos": la clave es saber cuántos hidratos come.'
   },
   history: {
     title: 'Historial y patrones',
-    tir: 'Tiempo en rango',
-    avg: 'Promedio',
-    lows: 'Bajas',
     days: '{n} días',
-    agp: 'Perfil diario promedio',
-    comingSoon: 'Patrones, registro y PDF para la consulta llegan en el paso 4.'
+    window: 'Las métricas del sensor se evalúan sobre 14 días.',
+    ranges: 'Tiempo por franja',
+    goal: 'Meta {g}',
+    labels: {
+      veryHigh: 'Muy alta (>{v})',
+      high: 'Alta ({lo}–{hi})',
+      inRange: 'En rango ({lo}–{hi})',
+      low: 'Baja ({lo}–{hi})',
+      veryLow: 'Muy baja (<{v})'
+    },
+    avg: 'Promedio',
+    gmi: 'HbA1c estimada',
+    gmiNote: 'Estimación (GMI) a partir del promedio del sensor. No reemplaza el análisis de laboratorio.',
+    cv: 'Variabilidad (CV)',
+    lowsWeek: 'Bajas por semana',
+    titr: 'Tiempo entre 70 y 140',
+    titrNote: 'Meta razonable en menores de 7 años: más del 50 %.',
+    agp: 'Perfil diario promedio (AGP)',
+    agpLegend: 'Mediana, 25–75 % y 5–95 %',
+    bySlot: 'Bajas por franja horaria',
+    slots: { night: 'Madrugada', morning: 'Mañana', afternoon: 'Tarde', evening: 'Noche' },
+    met: 'Cumple',
+    notMet: 'Revisar con su médica',
+    comingSoon: 'Patrones automáticos, registro y PDF para la consulta llegan en el paso 4.'
   },
-  common: { gHC: 'g HC', min: 'min', demo: 'Datos de demo', soon: 'Próximamente', close: 'Cerrar' },
+  learn: {
+    title: 'Aprender',
+    subtitle: 'Guía para familias basada en ISPAD 2022/2024.',
+    review: 'Textos pendientes de revisión por un endocrinólogo pediátrico antes de publicar.',
+    onlySpanish: '',
+    sources: 'Fuentes',
+    back: 'Aprender'
+  },
+  common: { gHC: 'g HC', min: 'min', demo: 'Datos de demo', soon: 'Próximamente', close: 'Cerrar', back: 'Volver', save: 'Guardar' },
   settings: {
     title: 'Perfil y ajustes',
     patients: 'Pacientes',
     age: '{n} años',
-    range: 'Rango {lo}–{hi} mg/dL',
+    range: 'Rango {lo}–{hi} {u}',
     theme: 'Tema',
     themes: { system: 'Sistema', light: 'Claro', dark: 'Oscuro' },
     language: 'Idioma',
+    unit: 'Unidad de glucosa',
+    targets: 'Objetivos (ISPAD por defecto, los ajusta su médica)',
+    targetsList: 'En rango {lo}–{hi} {u} más del {tir} % · debajo de {lo} menos del {tbr} % · debajo de {vlo} menos del {tbr54} % · arriba de {hi} menos del {tar} % · arriba de {vhi} menos del {tar250} % · CV ≤ {cv} %',
+    therapy: { pens: 'Lapiceras', pump: 'Bomba', aid: 'Sistema automatizado' },
+    emergency: 'Emergencias: {n} · Equipo de diabetes: {team}',
+    supplies: 'Botiquín',
+    supplyIn: 'en {n} días',
+    supplyOverdue: 'vencido',
+    demo: 'Escenario de demo',
+    scenarios: { normal: 'Normal', low: 'Baja', high: 'Alta sostenida' },
     legal: 'Glucly no calcula ni sugiere dosis de insulina. Los rangos y metas los carga la familia según lo que indica su médica.'
-  },
-  alerts: 'Alertas'
+  }
 };
 
 export type Dict = typeof es;

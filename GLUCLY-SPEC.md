@@ -30,6 +30,16 @@ App (PWA, después iOS/Android con Capacitor, igual que Binderly) para padres de
 ## Datos
 Paciente (nombre, edad, rangos y meta de HC indicados por la médica), lecturas (hora, mg/dL, tendencia), comidas (hora, alimentos, g de HC, foto), actividades (tipo, duración, intensidad), notas. Al principio todo local (IndexedDB), después una cuenta con nube cifrada y la opción de compartir con un cuidador o con la escuela.
 
+## Contenido médico (ISPAD 2022/2024)
+Fuente: `docs/contenido-diabetes-t1.txt`. Pendiente de revisión por un endocrinólogo pediátrico.
+- **Unidades**: todo se guarda en mg/dL; la app muestra mg/dL (Argentina) o mmol/L (Europa). Los umbrales tienen su equivalencia en cada unidad (70 = 3,9; 54 = 3,0; 180 = 10; 250 = 13,9). Cetonas siempre en mmol/L; HbA1c en % y mmol/mol.
+- **Objetivos por defecto (ISPAD)**, editables por su médica: >70 % entre 70–180, <4 % debajo de 70, <1 % debajo de 54, <25 % arriba de 180, <5 % arriba de 250, CV ≤ 36 %. En menores de 7 años, además, >50 % entre 70–140. Métricas sobre 14 días.
+- **Reglas de alerta** (`src/lib/alerts.ts`): <54 urgente; <70 dar azúcar y volver a medir a los 15 min; sigue baja a los 15 min → repetir; caída rápida cerca de 80; >250 más de 2 h → medir cetonas; cetonas ≥1,5 → llamar al equipo; ≥3 → urgencias; sin datos más de 20 min; glucagón/insulina por vencer y cambios de sensor o catéter; vigilar la noche tras deporte largo.
+- **Si está baja**: paso a paso con la cantidad de azúcar rápido y el glucagón que cargó la familia según su médica, temporizador de 15 min, registro del episodio y causa.
+- **Días de enfermedad**: nunca suspender la insulina, registro de cetonas con su zona (normal, leve, riesgo, cetoacidosis), líquidos con o sin azúcar según la glucosa, cuándo llamar y botiquín.
+- **Ejercicio**: control antes de empezar (<90 comer y esperar; 126–180 ideal; cetonas 0,6–1,4 resolver antes; ≥1,5 no hacer; >270 solo suave si cetonas ≤1,4).
+- **Aprender**: módulos educativos para familias con el aviso sugerido.
+
 ## Orden sugerido
 1. Esqueleto de la PWA con las 5 pestañas y datos de demo
 2. Plan del día y registro manual

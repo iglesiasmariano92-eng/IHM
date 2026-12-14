@@ -3,16 +3,18 @@ import type { Dict } from './es';
 export const en: Dict = {
   appName: 'glucly',
   tabs: { home: 'Home', plan: 'Plan', scan: 'Scan food', recipes: 'Recipes', history: 'History' },
-  status: { inRange: 'In range', high: 'High', low: 'Low' },
+  status: { veryLow: 'Very low', low: 'Low', inRange: 'In range', high: 'High', veryHigh: 'Very high' },
   trend: {
     risingFast: 'rising fast', rising: 'rising', steady: 'steady',
     falling: 'falling', fallingFast: 'falling fast', unknown: 'no trend'
   },
+  disclaimer:
+    "This information is educational and does not replace the instructions of your child's diabetes team. Insulin doses, targets and the sick-day plan are set by their doctor. In an emergency, call your local emergency number ({n}).",
   home: {
     minutesAgo: '{n} min ago',
     todayCurve: "Today's glucose curve",
     tir: 'Time in range today',
-    avg: 'Average mg/dL',
+    avg: 'Average',
     lows: 'Lows today',
     lowsNear: 'Low near {v}',
     noLows: 'No lows today',
@@ -22,7 +24,106 @@ export const en: Dict = {
     inMin: 'in {n} min',
     planTomorrow: 'Plan tomorrow',
     noData: 'No readings yet',
-    sensorNote: 'Glucly alerts do not replace your sensor’s alarms.'
+    sensorNote: 'Glucly alerts do not replace your sensor’s alarms.',
+    quick: { hypo: 'If low', sick: 'Sick or ketones', learn: 'Learn' },
+    moreAlerts: '+{n} more alerts'
+  },
+  alerts: {
+    title: 'Alerts',
+    none: 'No alerts right now.',
+    sensorNote: 'These alerts complement your sensor’s alarms (Libre/Dexcom); they do not replace them.',
+    priority: { urgent: 'Urgent', high: 'High', medium: 'Medium', low: 'Reminder' },
+    items: {
+      veryLow: { title: 'Very low glucose', body: 'Below {v}. Treat now with fast sugar and alert the caregivers.' },
+      low: { title: 'Low glucose', body: 'Give fast sugar and check again in 15 min.' },
+      hypoRecheck: { title: 'Check again in {n} min', body: 'You logged fast sugar. Wait and check again.' },
+      repeatTreatment: { title: 'Still low', body: '15 min have passed and it is still low: repeat the treatment.' },
+      fallingNear: { title: 'Falling near {v}', body: 'The arrow shows a drop. Check glucose and keep fast sugar at hand.' },
+      checkKetones: { title: 'Check blood ketones', body: 'Over {v} for more than 2 h.' },
+      ketonesHigh: { title: 'Ketones {v} mmol/L', body: 'Call the diabetes team.' },
+      ketonesEmergency: { title: 'Ketones {v} mmol/L', body: 'Go to the emergency room or call {n}.' },
+      noData: { title: 'No sensor data', body: 'Check the sensor or do a finger-prick test.' },
+      supplyDue: { title: '{label}', body: 'Expires or is due for change in {n} days.' },
+      supplyOverdue: { title: '{label}', body: 'Expired or overdue.' },
+      nightWatch: { title: 'Watch the night', body: 'After {act}, the risk of lows stays high for up to 24 h.' }
+    },
+    actions: { hypo: 'See steps', sick: 'Log ketones', callTeam: 'Call the team', emergency: 'Call {n}', sensor: 'OK', supplies: 'See kit' }
+  },
+  hypo: {
+    title: 'If low',
+    subtitle: 'Step by step, following the plan the family entered with their doctor.',
+    now: 'Now',
+    conscious: 'If conscious and able to swallow',
+    step1: 'Give {g} g of fast sugar: {foods}.',
+    step1Aid: 'With the automated system in auto mode, their plan says {g} g.',
+    step2: 'Check again after 15 minutes. If still below {v}, repeat.',
+    step3: 'Once recovered, if the next meal is more than an hour away, give a snack with carbs.',
+    step4: 'Log the episode: time, value and likely cause.',
+    gave: 'I gave fast sugar',
+    gaveAgain: 'Gave it again',
+    timer: 'Check again in',
+    timerDone: 'Time to check again',
+    nextMeal: 'Next meal: {title} at {time}',
+    snackNeeded: 'More than 1 h away: give a snack with carbs.',
+    snackNotNeeded: 'Less than 1 h until the meal.',
+    resolved: 'Back in range',
+    cause: 'Likely cause?',
+    causes: { exercise: 'Exercise', lessFood: 'Ate less', delayedMeal: 'Late meal', night: 'Night', other: 'Other', unknown: 'Not sure' },
+    unconscious: 'If unconscious, having a seizure or unable to swallow',
+    unc1: 'Give nothing by mouth.',
+    unc2: 'Place them on their side.',
+    unc3: 'Give glucagon: {kind}, {dose} (doctor’s plan).',
+    unc4: 'Call {n}.',
+    call: 'Call {n}',
+    glucagonKinds: { injectable: 'injection', nasal: 'nasal' },
+    glucagonWhere: 'Where it is: {where}',
+    signs: 'How it shows',
+    signsBody: 'Shaking, sweating, pallor, hunger, dizziness, headache, mood or behaviour changes, crying for no reason, confusion. In young children a sudden change in behaviour may be the only sign. There may also be no symptoms.',
+    sensorLag: 'The sensor lags 5–15 min behind: if symptoms don’t match the value, confirm with a finger prick.',
+    planFrom: 'Values entered by the family as instructed by their doctor. Glucly does not calculate them.',
+    log: 'Logged lows'
+  },
+  sick: {
+    title: 'Sick or ketones',
+    golden: 'Golden rule: never stop insulin completely, even if they don’t eat.',
+    goal: 'Goal while sick: glucose between {lo} and {hi} and blood ketones below 0.6 mmol/L.',
+    measure: 'Log blood ketones',
+    measurePlaceholder: 'mmol/L',
+    save: 'Save',
+    last: 'Last reading: {v} mmol/L · {time}',
+    none: 'No readings yet.',
+    zones: {
+      normal: { range: 'Below 0.6', what: 'Normal', todo: 'Keep monitoring.' },
+      mild: { range: '0.6 to 1.4', what: 'Mild ketosis', todo: 'Extra insulin per the doctor’s plan, fluids, check every 1–2 h.' },
+      risk: { range: '1.5 to 2.9', what: 'Risk of ketoacidosis', todo: 'Extra insulin per the plan and call the diabetes team.' },
+      dka: { range: '3 or more', what: 'Likely ketoacidosis', todo: 'Emergency room.' }
+    },
+    fluids: 'Fluids',
+    fluidsSugary: 'Glucose below {v}: fluids with sugar.',
+    fluidsPlain: 'Glucose above {v}: sugar-free fluids (water, broth).',
+    pump: 'With a pump or automated system: if glucose rises unexplained and there are ketones, the cannula may have failed. Correct with a pen, change the set and switch the system to manual until resolved (per their plan).',
+    whenCall: 'Call the team or go to the ER if',
+    whenCallItems: [
+      'Vomiting for more than 2 hours, especially in young children.',
+      'Ketones stay above 1.5 mmol/L despite extra insulin and fluids.',
+      'Glucose keeps rising despite extra doses, or can’t be kept above 70 mg/dL.',
+      'Acetone breath, fast breathing, tummy pain or drowsiness appear.',
+      'You are exhausted or don’t know what to do.'
+    ],
+    dkaTitle: 'Go to the emergency room immediately if',
+    dkaItems: [
+      'Vomiting that doesn’t stop, especially in young children.',
+      'Tummy pain.',
+      'Fast or deep breathing.',
+      'Fruity or acetone breath.',
+      'Drowsiness, confusion or hard to wake.',
+      'Blood ketones of 3 mmol/L or more.'
+    ],
+    vomitNote: 'Vomiting with tummy pain and no diarrhoea in a child with diabetes is treated as ketoacidosis until proven otherwise.',
+    kit: 'Sick-day kit',
+    kitItems: ['Blood ketone strips', 'Fast-acting glucose', 'Glucagon', 'Fluids with and without sugar', 'Thermometer', 'Doctor’s written plan'],
+    callTeam: 'Call the team',
+    callEmergency: 'Call {n}'
   },
   plan: {
     title: 'Day plan',
@@ -36,6 +137,27 @@ export const en: Dict = {
     empty: 'Nothing planned for this day.',
     comingSoon: 'Available in the next step.'
   },
+  exercise: {
+    title: 'Before {act}',
+    now: 'Glucose now: {v}',
+    eat: 'Below {v}: eat carbs and wait for it to rise before starting.',
+    ideal: 'Between {lo} and {hi}: ideal range to start.',
+    between: 'Between {lo} and {hi}: OK to start, watch the arrow and keep fast sugar at hand.',
+    aboveIdeal: 'Between {lo} and {hi}: above the ideal range. Follow the doctor’s plan and watch the arrow.',
+    measureKetones: 'Above {v}: check ketones before starting.',
+    onlyMild: 'Above {v} with ketones of 1.4 or less: only gentle aerobic exercise.',
+    ketonesMild: 'Ketones {v} mmol/L: resolve before exercising.',
+    ketonesHigh: 'Ketones {v} mmol/L: no exercise.',
+    tips: [
+      'Always keep fast glucose and the meter at hand.',
+      'With an automated system, turn on exercise mode 1–2 h before.',
+      'Reduce the previous meal bolus or basal only as the team’s plan says.',
+      'Watch the night: the risk of lows stays high for 24 h after long exercise.'
+    ],
+    aerobic: 'Aerobic: usually lowers glucose.',
+    anaerobic: 'Short and intense: may raise it.',
+    mixed: 'Mixed: may go up or down.'
+  },
   intensity: { low: 'Low', medium: 'Medium', high: 'High' },
   intensityLong: { low: 'low intensity', medium: 'medium intensity', high: 'high intensity' },
   scan: {
@@ -44,35 +166,75 @@ export const en: Dict = {
     camera: 'Use camera',
     gallery: 'Choose from gallery',
     barcode: 'Barcode',
-    disclaimer: 'Estimates are approximate. Always check the label and follow the doctor’s instructions.'
+    disclaimer: 'Estimates are approximate and can always be edited. Check the label and follow the doctor’s instructions.',
+    portions: '1 portion = 10 g of carbs (Spain and Argentina).',
+    fatProtein: 'Fat and protein delay the rise: a pizza can raise glucose hours later.'
   },
   recipes: {
     title: 'Recipes',
     filters: { le15: '≤15 g', r15: '15–30 g', r30: '30–45 g', sport: 'Before sports', kids: 'For kids' },
     slots: { breakfast: 'Breakfast', snack: 'Snack', lunch: 'Lunch', afternoon: 'Afternoon snack', dinner: 'Dinner' },
     ifLow: 'If low',
-    ifLowBody: 'This shows what the family adds following the doctor’s plan. Glucly does not suggest values.',
-    perServing: 'g carbs per serving'
+    ifLowBody: 'Doctor’s plan: {g} g of fast sugar. {foods}.',
+    ifLowCta: 'See step by step',
+    perServing: 'g carbs per serving',
+    noSpecial: 'No special diet or “diabetic” products needed: the key is knowing how many carbs they eat.'
   },
   history: {
     title: 'History & patterns',
-    tir: 'Time in range',
-    avg: 'Average',
-    lows: 'Lows',
     days: '{n} days',
-    agp: 'Average daily profile',
-    comingSoon: 'Patterns, logbook and a PDF for the doctor arrive in step 4.'
+    window: 'Sensor metrics are assessed over 14 days.',
+    ranges: 'Time in ranges',
+    goal: 'Goal {g}',
+    labels: {
+      veryHigh: 'Very high (>{v})',
+      high: 'High ({lo}–{hi})',
+      inRange: 'In range ({lo}–{hi})',
+      low: 'Low ({lo}–{hi})',
+      veryLow: 'Very low (<{v})'
+    },
+    avg: 'Average',
+    gmi: 'Estimated HbA1c',
+    gmiNote: 'Estimate (GMI) from the sensor average. Does not replace the lab test.',
+    cv: 'Variability (CV)',
+    lowsWeek: 'Lows per week',
+    titr: 'Time between 70 and 140',
+    titrNote: 'Reasonable goal under 7 years: more than 50 %.',
+    agp: 'Average daily profile (AGP)',
+    agpLegend: 'Median, 25–75 % and 5–95 %',
+    bySlot: 'Lows by time of day',
+    slots: { night: 'Small hours', morning: 'Morning', afternoon: 'Afternoon', evening: 'Evening' },
+    met: 'Met',
+    notMet: 'Review with the doctor',
+    comingSoon: 'Automatic patterns, logbook and a PDF for the doctor arrive in step 4.'
   },
-  common: { gHC: 'g carbs', min: 'min', demo: 'Demo data', soon: 'Coming soon', close: 'Close' },
+  learn: {
+    title: 'Learn',
+    subtitle: 'Guide for families based on ISPAD 2022/2024.',
+    review: 'Texts pending review by a paediatric endocrinologist before release.',
+    onlySpanish: 'The educational content is only available in Spanish for now; translations are pending medical review.',
+    sources: 'Sources',
+    back: 'Learn'
+  },
+  common: { gHC: 'g carbs', min: 'min', demo: 'Demo data', soon: 'Coming soon', close: 'Close', back: 'Back', save: 'Save' },
   settings: {
     title: 'Profile & settings',
     patients: 'Patients',
     age: '{n} years',
-    range: 'Range {lo}–{hi} mg/dL',
+    range: 'Range {lo}–{hi} {u}',
     theme: 'Theme',
     themes: { system: 'System', light: 'Light', dark: 'Dark' },
     language: 'Language',
+    unit: 'Glucose unit',
+    targets: 'Targets (ISPAD by default, set by their doctor)',
+    targetsList: 'In range {lo}–{hi} {u} over {tir} % · below {lo} under {tbr} % · below {vlo} under {tbr54} % · above {hi} under {tar} % · above {vhi} under {tar250} % · CV ≤ {cv} %',
+    therapy: { pens: 'Pens', pump: 'Pump', aid: 'Automated system' },
+    emergency: 'Emergency: {n} · Diabetes team: {team}',
+    supplies: 'Kit',
+    supplyIn: 'in {n} days',
+    supplyOverdue: 'overdue',
+    demo: 'Demo scenario',
+    scenarios: { normal: 'Normal', low: 'Low', high: 'Sustained high' },
     legal: 'Glucly does not calculate or suggest insulin doses. Ranges and goals are entered by the family as instructed by their doctor.'
-  },
-  alerts: 'Alerts'
+  }
 };

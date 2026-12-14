@@ -12,6 +12,7 @@ La especificación completa está en [GLUCLY-SPEC.md](GLUCLY-SPEC.md).
 npm install
 npm run dev        # http://localhost:5173
 npm run build      # typecheck + build + service worker
+npm test           # pruebas
 npm run preview
 ```
 
@@ -21,13 +22,16 @@ Stack: Vite + React 19 + TypeScript, `vite-plugin-pwa` (manifest + service worke
 
 ```
 src/
-  App.tsx                 router por hash (#/home, #/plan?day=1, …) + tabbar
-  screens/                Inicio, Plan, Escanear, Recetas, Historial
+  App.tsx                 router por hash (#/home, #/plan?day=1, #/hypo, #/sick, #/learn/<id>…) + tabbar
+  screens/                Inicio, Plan, Escanear, Recetas, Historial, Si está baja, Enfermo/cetonas, Aprender
+  content/learn.ts        módulos educativos (ISPAD), en español
   components/             TopBar, TabBar, GlucoseChart, SettingsSheet, Icon
   data/types.ts           Paciente, Lectura, Comida, Actividad, Nota
   data/demo.ts            pacientes y planes de demo
   sources/                GlucoseSource (abstracción) + DemoSource
-  lib/                    estadísticas (TIR, promedio, bajas, tendencia) y fechas
+  lib/                    estadísticas (TIR/TBR/TAR, CV, GMI, AGP), unidades, objetivos ISPAD, reglas de alerta, ejercicio
+tests/                    pruebas (vitest) de unidades, estadísticas, alertas y ejercicio
+docs/                     contenido médico de referencia
   i18n/                   es / en / da
   state/                  contexto (paciente, tema, idioma) y hooks
 ```
@@ -35,6 +39,7 @@ src/
 ## Estado
 
 - [x] **Paso 1**: esqueleto de la PWA con las 5 pestañas y datos de demo, modo claro/oscuro, ES/EN/DA y selector de pacientes.
+- [x] **Contenido ISPAD**: mg/dL ↔ mmol/L, objetivos por defecto, reglas de alerta, "Si está baja", días de enfermedad y cetonas, control antes del ejercicio, métricas de 14 días con AGP y módulo "Aprender". En Ajustes hay un escenario de demo (normal, baja, alta sostenida) para probar los avisos.
 - [ ] Paso 2: Plan del día editable y registro manual (IndexedDB)
 - [ ] Paso 3: escaneo de comida con IA y código de barras
 - [ ] Paso 4: historial y patrones (AGP, PDF)

@@ -1,56 +1,84 @@
-import { useEffect } from 'react';
 import { useApp, type ThemePref } from '../state/AppContext';
 import { langNames, type Lang } from '../i18n';
-import { Icon } from './Icon';
+import { fmtThreshold, unitLabel, type Unit } from '../lib/units';
+import { DAY } from '../lib/time';
+import type { DemoScenario } from '../sources/DemoSource';
+import { Sheet } from './Sheet';
 
-/** Selector de paciente (como el de portfolios de Binderly), tema e idioma. */
+/** Selector de paciente (como el de portfolios de Binderly), unidad, tema, idioma y botiquín. */
 export function SettingsSheet({ onClose }: { onClose: () => void }) {
-  const { t, f, patients, patient, setPatientId, theme, setTheme, lang, setLang } = useApp();
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  const { t, f, patients, patient, setPatientId, theme, setTheme, lang, setLang, unit, setUnit, scenario, setScenario, locale } = useApp();
+  const g = (v: number) => fmtThreshold(v, unit, locale);
+  const tg = patient.targets;
 
   return (
-    <div className="sheet-backdrop" onClick={onClose}>
-      <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="settings-title" onClick={(e) => e.stopPropagation()}>
-        <div className="sheet-head">
-          <h2 id="settings-title">{t.settings.title}</h2>
-          <button className="icon-btn" aria-label={t.common.close} onClick={onClose}><Icon name="close" size={20} /></button>
-        </div>
-
-        <h3>{t.settings.patients}</h3>
-        {patients.map((p) => (
-          <button key={p.id} className="patient" aria-pressed={p.id === patient.id}
-            onClick={() => { setPatientId(p.id); onClose(); }}>
-            <span className="avatar">{p.name[0]}</span>
-            <span className="grow">
-              <span style={{ display: 'block', fontWeight: 600 }}>{p.name}</span>
-              <span style={{ display: 'block', fontSize: 12, color: 'var(--muted)' }}>
-                {f(t.settings.age, { n: p.age })} · {p.sensorLabel} · {f(t.settings.range, { lo: p.rangeLow, hi: p.rangeHigh })}
-              </span>
+    <Sheet title={t.settings.title} onClose={onClose}>
+      <h3>{t.settings.patients}</h3>
+      {patients.map((p) => (
+        <button key={p.id} className="patient" aria-pressed={p.id === patient.id} onClick={() => { setPatientId(p.id); onClose(); }}>
+          <span className="avatar">{p.name[0]}</span>
+          <span className="grow">
+            <span style={{ display: 'block', fontWeight: 600 }}>{p.name}</span>
+            <span style={{ display: 'block', fontSize: 12, color: 'var(--muted)' }}>
+              {f(t.settings.age, { n: p.age })} · {t.settings.therapy[p.therapy]} · {p.sensorLabel}
             </span>
-          </button>
-        ))}
+          </span>
+        </button>
+      ))}
 
-        <h3>{t.settings.theme}</h3>
-        <div className="seg">
-          {(['system', 'light', 'dark'] as ThemePref[]).map((th) => (
-            <button key={th} aria-pressed={theme === th} onClick={() => setTheme(th)}>{t.settings.themes[th]}</button>
-          ))}
-        </div>
-
-        <h3>{t.settings.language}</h3>
-        <div className="seg">
-          {(Object.keys(langNames) as Lang[]).map((l) => (
-            <button key={l} aria-pressed={lang === l} onClick={() => setLang(l)}>{langNames[l]}</button>
-          ))}
-        </div>
-
-        <p className="fine">{t.settings.legal}</p>
+      <h3>{t.settings.targets}</h3>
+      <div className="card" style={{ fontSize: 12, color: 'var(--muted)', lineHeight: 1.5 }}>
+        {f(t.settings.targetsList, {
+          lo: g(tg.low), hi: g(tg.high), vlo: g(tg.veryLow), vhi: g(tg.veryHigh), u: unitLabel(unit),
+          tir: tg.tirGoal, tbr: tg.tbrGoal, tbr54: tg.tbr54Goal, tar: tg.tarGoal, tar250: tg.tar250Goal, cv: tg.cvGoal
+        })}
+        <div style={{ marginTop: 6 }}>{f(t.settings.emergency, { n: patient.emergencyNumber, team: patient.diabetesTeamPhone })}</div>
       </div>
-    </div>
+
+      <h3>{t.settings.supplies}</h3>
+      <div className="card list">
+        {patient.supplies.map((s) => {
+          const days = Math.ceil((s.due - Date.now()) / DAY);
+          return (
+            <div key={s.id} className="list-row">
+              <span>{s.label}</span>
+              <span className={days <= 7 ? 'warn' : 'muted'}>
+                {days < 0 ? t.settings.supplyOverdue : f(t.settings.supplyIn, { n: days })}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+
+      <h3>{t.settings.unit}</h3>
+      <div className="seg">
+        {(['mgdl', 'mmol'] as Unit[]).map((u) => (
+          <button key={u} aria-pressed={unit === u} onClick={() => setUnit(u)}>{unitLabel(u)}</button>
+        ))}
+      </div>
+
+      <h3>{t.settings.theme}</h3>
+      <div className="seg">
+        {(['system', 'light', 'dark'] as ThemePref[]).map((th) => (
+          <button key={th} aria-pressed={theme === th} onClick={() => setTheme(th)}>{t.settings.themes[th]}</button>
+        ))}
+      </div>
+
+      <h3>{t.settings.language}</h3>
+      <div className="seg">
+        {(Object.keys(langNames) as Lang[]).map((l) => (
+          <button key={l} aria-pressed={lang === l} onClick={() => setLang(l)}>{langNames[l]}</button>
+        ))}
+      </div>
+
+      <h3>{t.settings.demo}</h3>
+      <div className="seg">
+        {(['normal', 'low', 'high'] as DemoScenario[]).map((s) => (
+          <button key={s} aria-pressed={scenario === s} onClick={() => setScenario(s)}>{t.settings.scenarios[s]}</button>
+        ))}
+      </div>
+
+      <p className="fine">{t.settings.legal}</p>
+    </Sheet>
   );
 }

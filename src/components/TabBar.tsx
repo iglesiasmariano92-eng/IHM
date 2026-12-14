@@ -2,7 +2,7 @@ import { useApp } from '../state/AppContext';
 import type { Tab } from '../state/router';
 import { Icon } from './Icon';
 
-export function TabBar({ current }: { current: Tab }) {
+export function TabBar({ current }: { current: Tab | null }) {
   const { t } = useApp();
   const tab = (id: Tab) => (
     <a href={`#/${id}`} className="tab" aria-current={current === id ? 'page' : undefined}>

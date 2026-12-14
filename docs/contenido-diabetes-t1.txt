@@ -1,0 +1,536 @@
+Contenido educativo de referencia para Glucly (texto extraído del PDF que aportó el equipo, 14/12/2026).
+Se usa en src/content/learn.ts, src/lib/ispad.ts y src/lib/alerts.ts. Revisar con un endocrinólogo pediátrico antes de publicar.
+
+Diabetes tipo 1 en niños: contenido para la
+app
+ Dec 14, 2026 · Mariano Iglesias
+
+
+
+Cómo usar este contenido
+Cada sección es un módulo educativo para padres. Las cifras siguen las guías pediátricas
+de ISPAD (Sociedad Internacional de Diabetes Pediátrica y Adolescente) 2022 y 2024. Los
+valores van en mg/dL y en mmol/L. La app usa mg/dL por defecto, que es la unidad de
+Argentina, y debe permitir cambiar a mmol/L en la configuración para cuando se use en
+Europa.
+
+Conversión de unidades: mmol/L = mg/dL ÷ 18 (más exacto: ÷ 18,016), y mg/dL = mmol/L ×
+18. Conviene guardar los datos siempre en una sola unidad interna y convertir solo al
+mostrarlos. Se redondea a enteros en mg/dL y a un decimal en mmol/L. Los umbrales de
+alerta se definen por separado en cada unidad (70 mg/dL = 3,9 mmol/L), porque 70 ÷ 18 da
+3,89 y así se evitan alertas que salten con valores apenas distintos según la unidad. Las
+cetonas se miden siempre en mmol/L y la HbA1c en % (o mmol/mol).
+
+Aviso que debería mostrar la app (texto sugerido): "Esta información es educativa y no
+reemplaza las indicaciones del equipo de diabetes de tu hijo. Las dosis de insulina, los
+objetivos y el plan de días de enfermedad los define su médico. Ante una emergencia,
+llamá al número de emergencias local (112 en Europa)."
+
+Principio de diseño: la app nunca debería calcular ni sugerir dosis de insulina por su cuenta
+salvo que cumpla la regulación de producto sanitario (en la UE, el MDR). Sí puede mostrar
+el plan que cargó el médico.
+
+
+
+Qué es la diabetes tipo 1
+La diabetes tipo 1 es una enfermedad autoinmune: las defensas del cuerpo destruyen las
+células beta del páncreas, que son las que fabrican insulina. Sin insulina, la glucosa no
+entra a las células y se acumula en la sangre, mientras el cuerpo se queda sin energía.
+
+    No la causa comer azúcar ni el sobrepeso, y no es culpa de los padres.
+    No es "más fuerte" que la tipo 2: es otra enfermedad. En la tipo 2 el cuerpo produce
+    insulina pero no la usa bien; en la tipo 1 deja de producirla.
+    Influyen la genética y factores ambientales todavía en estudio. Tener un familiar
+    directo con tipo 1 aumenta el riesgo.
+    Por ahora no tiene cura: se trata con insulina de por vida.
+
+
+
+
+                                                                                           1 / 12
+Los estadios
+Hoy se sabe que la enfermedad empieza meses o años antes de los síntomas.
+
+
+ Estadio    Qué pasa                                  Síntomas
+
+ 1          Hay 2 o más autoanticuerpos en sangre,    Ninguno
+            glucosa normal
+
+ 2          Autoanticuerpos y glucosa algo alterada   Normalmente ninguno
+            (HbA1c 5,7–6,4 %)
+
+ 3          Diabetes clínica: hace falta insulina     Aparecen (3b) o se detecta antes por
+                                                      análisis (3a)
+
+ 4          Diabetes de larga duración                Según el control
+
+
+Detectarla en estadio 1 o 2 (por ejemplo, en hermanos de un niño con tipo 1) reduce mucho
+el riesgo de que el diagnóstico llegue con cetoacidosis.
+
+En la UE está aprobado desde el 8 de enero de 2026 el teplizumab (Teizeild): retrasa el
+paso del estadio 2 al 3 en personas desde los 8 años. Se da en hospital, en infusión diaria
+durante 14 días. En el estudio principal, el tiempo medio hasta el estadio 3 fue de unos 50
+meses con el fármaco frente a unos 25 con placebo. No sirve para quien ya está en estadio
+3.
+
+
+Síntomas en niños
+Los síntomas suelen aparecer en pocas semanas. Las "4 T" ayudan a recordarlos: Toilet
+(baño), Thirsty (sed), Tired (cansancio), Thinner (más flaco).
+
+     Orina mucho, también de noche. Puede volver a mojar la cama o necesitar pañales
+     más seguido.
+     Sed intensa: pide agua todo el tiempo.
+     Baja de peso aunque come igual o más.
+     Cansancio, irritabilidad, cambios de humor o bajo rendimiento escolar.
+     Visión borrosa, infecciones por hongos (por ejemplo, dermatitis del pañal que no
+     mejora).
+
+
+
+
+                                                                                         2 / 12
+Según la edad
+
+ Edad                          Cómo se suele presentar
+
+ Bebés y menores de 2 años     Difícil de notar: pañales muy pesados, irritabilidad,
+                               no aumenta de peso. Más riesgo de llegar con
+                               cetoacidosis.
+
+ 2 a 6 años                    Vuelve a mojar la cama, mucha sed, cansancio,
+                               berrinches.
+
+ Escolares                     Pide ir al baño en clase, bebe mucho, baja de peso,
+                               le cuesta concentrarse.
+
+ Adolescentes                  Lo mismo que en adultos; a veces se confunde con
+                               dietas o estrés.
+
+
+Mensaje para la app: si un niño tiene sed y orina en exceso, un simple control de glucosa
+en el pediatra o en la farmacia puede detectar la diabetes antes de que se complique.
+
+
+Cetoacidosis: señales de urgencia
+La cetoacidosis diabética (CAD) es la complicación aguda más grave y puede ser mortal.
+Ocurre cuando falta insulina: el cuerpo quema grasa, produce cetonas y la sangre se
+vuelve ácida. Puede pasar al debut o después, si se omiten dosis, falla la bomba o durante
+una enfermedad.
+
+Criterios médicos (ISPAD 2022): glucosa mayor de 200 mg/dL (11 mmol/L), pH venoso
+menor de 7,3 o bicarbonato menor de 18 mmol/L, y cetonas en sangre de 3 mmol/L o más.
+
+Ir a urgencias de inmediato si aparece:
+
+    Vómitos que no paran, sobre todo en niños pequeños.
+    Dolor de panza.
+    Respiración rápida o profunda.
+    Aliento con olor a fruta o acetona.
+    Somnolencia, confusión o cuesta despertarlo.
+    Cetonas en sangre de 3 mmol/L o más.
+
+Los vómitos con dolor abdominal sin diarrea en un niño con diabetes se tratan como
+cetoacidosis hasta demostrar lo contrario, no como una gastroenteritis.
+
+
+
+
+                                                                                        3 / 12
+Diagnóstico y análisis de seguimiento
+El diagnóstico se confirma con análisis de sangre. Después, el niño necesita controles
+regulares con su equipo.
+
+
+ Análisis                       Para qué sirve                   Frecuencia habitual
+
+ Glucosa en sangre              Confirmar azúcar alto (≥200      Al diagnóstico y a diario
+                                mg/dL / 11,1 mmol/L con
+                                síntomas)
+
+ HbA1c (hemoglobina             Promedio de glucosa de los       Cada 3 meses
+ glicosilada)                   últimos 2–3 meses
+
+ Autoanticuerpos (GAD, IA-      Confirmar que es tipo 1          Al diagnóstico
+ 2, insulina, ZnT8)
+
+ Cetonas en sangre              Detectar riesgo de               Al diagnóstico, si está
+                                cetoacidosis                     enfermo o con glucosa alta
+
+ Tiroides y celiaquía           Son enfermedades                 Al diagnóstico y luego
+                                autoinmunes más frecuentes       periódicamente
+                                en estos niños
+
+ Presión, ojos, riñón,          Detectar complicaciones a        Según edad y años de
+ colesterol                     tiempo                           evolución
+
+
+Luna de miel: en las primeras semanas o meses el páncreas puede recuperar algo de
+producción y la insulina necesaria baja. Es normal y temporal; no significa que la diabetes
+se curó.
+
+
+Tratamiento con insulina y tecnología
+El tratamiento intenta imitar lo que hace un páncreas sano: una insulina de fondo todo el
+día y dosis extra con cada comida.
+
+
+ Tipo de            Función                                       Ejemplos
+ insulina
+
+ Basal (lenta)      Cubre las necesidades de fondo durante 24     Glargina, degludec, detemir
+                    h
+
+ Bolo (rápida)      Cubre las comidas y corrige glucosas altas    Aspart, lispro, glulisina,
+                                                                  Fiasp
+
+
+
+
+                                                                                               4 / 12
+Formas de administrarla:
+
+    Lapiceras (plumas): 1–2 inyecciones de basal al día y una de rápida en cada comida.
+    Algunas registran la dosis por Bluetooth.
+    Bomba de insulina: un aparato pequeño que pasa insulina rápida por un catéter bajo la
+    piel. El catéter se cambia cada 2–3 días.
+    Sistemas automatizados (AID o "páncreas artificial"): una bomba conectada a un
+    sensor ajusta sola la insulina basal y las correcciones. Los padres siguen ingresando
+    los carbohidratos de las comidas. Son el estándar recomendado en niños cuando hay
+    acceso.
+
+Conceptos que la app puede explicar y registrar (los valores los fija el médico):
+
+    Ratio insulina/carbohidratos: cuántos gramos cubre 1 unidad de insulina.
+    Factor de sensibilidad o corrección: cuánto baja la glucosa 1 unidad.
+    Insulina activa: la que todavía está actuando de dosis previas. Ignorarla lleva a
+    acumular dosis y causar hipoglucemias.
+    Zonas de inyección: rotar entre abdomen, muslos, glúteos y brazos para evitar bultos
+    de grasa (lipohipertrofia), que hacen que la insulina se absorba mal.
+
+La insulina abierta dura unas 4 semanas a temperatura ambiente. La que no se usa va en la
+heladera, sin congelar.
+
+
+Monitoreo y objetivos de glucosa
+El objetivo principal es pasar más del 70 % del tiempo entre 70 y 180 mg/dL (3,9–10
+mmol/L). Estos son los valores de ISPAD que la app puede usar como objetivos por
+defecto, editables por el médico.
+
+
+ Métrica                                      Objetivo
+
+ Tiempo en rango 70–180 mg/dL (3,9–10         Más del 70 %
+ mmol/L)
+
+ Tiempo por debajo de 70 mg/dL (3,9           Menos del 4 %
+ mmol/L)
+
+ Tiempo por debajo de 54 mg/dL (3,0           Menos del 1 %
+ mmol/L)
+
+ Tiempo por encima de 180 mg/dL (10           Menos del 25 %
+ mmol/L)
+
+ Tiempo por encima de 250 mg/dL (13,9         Menos del 5 %
+ mmol/L)
+
+
+
+                                                                                          5 / 12
+ Métrica                                      Objetivo
+
+ Variabilidad (coeficiente de variación)      36 % o menos
+
+ Glucosa en ayunas                            70–144 mg/dL (4–8 mmol/L)
+
+ HbA1c con sensor y sistema automatizado      6,5 % o menos (48 mmol/mol), si se logra sin
+                                              hipoglucemias
+
+ HbA1c en otros casos                         7 % o menos (53 mmol/mol)
+
+
+Las métricas del sensor se evalúan sobre 14 días. En menores de 7 años, otra meta
+razonable es más del 50 % del tiempo entre 70 y 140 mg/dL.
+
+Sensores (CGM): sensores como FreeStyle Libre o Dexcom miden la glucosa del líquido
+intersticial cada pocos minutos. Muestran flechas de tendencia y envían alarmas y datos
+al teléfono de los padres. Tienen unos 5–15 minutos de retraso respecto de la sangre, así
+que ante síntomas que no coinciden con el valor del sensor conviene confirmar con un
+pinchazo en el dedo.
+
+Sin sensor, ISPAD recomienda medir la glucosa capilar al menos 6 veces por día.
+
+
+Hipoglucemia: reconocer y tratar
+La hipoglucemia (glucosa baja) es el efecto adverso más frecuente de la insulina. Se trata
+con azúcar rápido por boca y se vuelve a medir a los 10–15 minutos.
+
+
+ Nivel         Valor                                       Qué significa
+
+ Alerta        Menos de 70 mg/dL (3,9 mmol/L)              Tratar con azúcar rápido
+
+ Importante    Menos de 54 mg/dL (3,0 mmol/L)              Clara y peligrosa: tratar ya
+
+ Grave         Cualquier valor con confusión, convulsión   Necesita ayuda de otra persona:
+               o inconsciencia                             glucagón
+
+
+Cómo se nota: temblor, sudor, palidez, hambre, mareo, dolor de cabeza, cambios de humor
+o de conducta, llanto sin motivo, confusión. En niños pequeños, un cambio brusco de
+conducta puede ser la única señal. También puede no dar síntomas.
+
+Paso a paso si está consciente y puede tragar:
+
+ 1. Dar unos 0,3 g de glucosa por kilo de peso: unos 9 g para un niño de 30 kg y 15 g para
+    uno de más de 50 kg. Sirven tabletas o gel de glucosa, jugo o gaseosa con azúcar.
+ 2. Con un sistema automatizado de insulina en modo automático, suele bastar menos (5–
+    10 g), porque el sistema ya cortó la insulina.
+
+
+
+                                                                                             6 / 12
+ 3. Volver a medir a los 10–15 minutos. Si sigue por debajo de 70 mg/dL, repetir.
+ 4. Cuando se recupera, si falta más de una hora para la comida, dar un snack con
+    carbohidratos.
+ 5. Registrar el episodio en la app con hora, valor y causa probable.
+
+Si está inconsciente, convulsiona o no puede tragar: no darle nada por boca. Ponerlo de
+costado, aplicar glucagón y llamar al 112.
+
+
+ Glucagón           Dosis (ISPAD 2022)
+
+ Inyectable         0,5 mg en menores de 25 kg; 1 mg en mayores de 25
+                    kg
+
+ Nasal (Baqsimi)    3 mg, desde los 4 años
+
+
+El glucagón debería estar siempre en casa, en la escuela y en la mochila. La app puede
+recordar la fecha de vencimiento.
+
+Hipoglucemia nocturna: es la más temida por los padres. Las alarmas del sensor en el
+teléfono ayudan mucho. Aumenta el riesgo después de hacer mucho deporte en el día.
+
+
+Días de enfermedad y cetonas
+Regla de oro: nunca suspender la insulina por completo, aunque el niño no coma. Una
+infección suele subir la glucosa; una gastroenteritis puede bajarla, y aun así formar
+cetonas.
+
+Objetivo durante la enfermedad (ISPAD 2022): glucosa entre 70 y 180 mg/dL (3,9–10
+mmol/L) y cetonas en sangre por debajo de 0,6 mmol/L.
+
+
+ Cetonas en sangre     Situación               Qué hacer
+
+ Menos de 0,6          Normal                  Seguir controlando
+ mmol/L
+
+ 0,6 a 1,4 mmol/L      Cetosis leve            Insulina extra según el plan del médico,
+                                               líquidos, medir cada 1–2 h
+
+ 1,5 a 2,9 mmol/L      Riesgo de               Insulina extra según plan y llamar al equipo de
+                       cetoacidosis            diabetes
+
+ 3 mmol/L o más        Probable                Urgencias
+                       cetoacidosis
+
+
+
+
+                                                                                            7 / 12
+Líquidos: si la glucosa está por debajo de 250 mg/dL (14 mmol/L), dar líquidos con azúcar.
+Si está por encima, líquidos sin azúcar (agua, caldo).
+
+Con bomba o sistema automatizado: si la glucosa sube sin explicación y hay cetonas,
+puede haber un fallo del catéter. Se pone la corrección con lapicera y se cambia el set. El
+sistema automatizado se pasa a modo manual hasta que se resuelva.
+
+Llamar al equipo o ir a urgencias si:
+
+    Vomita durante más de 2 horas, sobre todo si es pequeño.
+    Las cetonas siguen por encima de 1,5 mmol/L pese a la insulina extra y los líquidos.
+    La glucosa sigue subiendo pese a las dosis extra, o no se logra mantener por encima
+    de 70 mg/dL.
+    Aparece olor a acetona, respiración rápida, dolor de panza o somnolencia.
+    Los padres están agotados o no saben qué hacer.
+
+El botiquín de días de enfermedad debería tener: tiras de cetonas en sangre, glucosa
+rápida, glucagón, líquidos con y sin azúcar, termómetro y el plan escrito del médico.
+
+
+Alimentación y conteo de carbohidratos
+Un niño con diabetes tipo 1 come lo mismo que una alimentación sana para cualquier niño:
+no necesita una dieta especial ni productos "para diabéticos". La clave es saber cuántos
+carbohidratos come, para ajustar la insulina.
+
+    Carbohidratos: son lo que más sube la glucosa (pan, pasta, arroz, papa, fruta, leche,
+    dulces). Se cuentan en gramos o en raciones (en España y Argentina, 1 ración = 10 g).
+    Grasas y proteínas: retrasan la subida. Una pizza o una comida muy grasosa puede
+    subir la glucosa horas después. Con bomba se usan bolos extendidos o divididos,
+    según el equipo.
+    Momento de la insulina: la rápida suele funcionar mejor 10–20 minutos antes de
+    comer. En niños pequeños que no se sabe cuánto van a comer, a veces se pone
+    después.
+    Índice glucémico: los alimentos con fibra suben la glucosa más despacio que los
+    refinados.
+    Dulces: están permitidos con moderación si se cuentan y se cubren con insulina.
+
+Funciones útiles para la app: base de datos de carbohidratos por porción, escaneo de
+etiquetas, fotos de platos con estimación (siempre editable por los padres), registro de
+comidas junto a la curva de glucosa y recetas con carbohidratos por porción ya calculados.
+
+
+
+
+                                                                                           8 / 12
+Ejercicio
+El deporte es recomendable y forma parte del tratamiento, pero mueve la glucosa: el
+aeróbico (correr, nadar, bici) suele bajarla, y los esfuerzos cortos e intensos (sprints,
+pesas, competencias) pueden subirla.
+
+
+ Antes de empezar                               Qué hacer
+
+ Glucosa menor de 90 mg/dL (5 mmol/L)           Comer carbohidratos y esperar a que suba
+                                                antes de empezar
+
+ Glucosa entre 126 y 180 mg/dL (7–10            Rango ideal para empezar
+ mmol/L)
+
+ Cetonas en sangre de 0,6 a 1,4 mmol/L          Resolver antes de hacer ejercicio
+
+ Cetonas de 1,5 mmol/L o más                    No hacer ejercicio
+
+ Glucosa mayor de 270 mg/dL (15 mmol/L)         Solo ejercicio aeróbico suave
+ con cetonas de 1,5 o menos
+
+
+    Tener siempre a mano glucosa rápida y el medidor.
+    Con sistema automatizado, activar el modo ejercicio (objetivo más alto) 1–2 horas
+    antes.
+    Reducir el bolo de la comida previa o la basal solo según el plan del equipo.
+    Vigilar la noche: el riesgo de hipoglucemia sigue alto hasta 24 horas después de un
+    esfuerzo largo.
+
+
+Escuela, día a día y salud emocional
+Con buen apoyo, un niño con diabetes tipo 1 puede ir a la escuela, hacer deporte, viajar y
+dormir en casa de amigos. Lo que cambia es la organización de los adultos que lo rodean.
+
+En la escuela:
+
+    Un plan escrito para el colegio: síntomas de hipoglucemia, cómo tratarla, contactos y
+    quién puede usar el glucagón.
+    Permiso para comer, beber, ir al baño y usar el teléfono (para el sensor) en clase.
+    Kit en el aula: glucosa rápida, snack, medidor, glucagón.
+    Que los padres vean los datos del sensor en remoto. Es una de las funciones más
+    valoradas.
+
+Etapas:
+
+
+
+
+                                                                                            9 / 12
+    Bebés y preescolares: comen de forma impredecible y no avisan cuando se sienten
+    mal. Todo depende de los adultos.
+    Escolares: pueden empezar a reconocer síntomas y participar en el conteo.
+    Adolescentes: los cambios hormonales suben las necesidades de insulina y hay más
+    riesgo de saltear dosis. La autonomía se traspasa de a poco.
+
+Salud emocional: al principio es habitual que los padres sientan miedo, culpa o
+agotamiento. Dormir mal por las alarmas nocturnas pesa mucho. En niños y adolescentes
+hay más riesgo de ansiedad, depresión y problemas con la comida, por lo que conviene
+pedir ayuda psicológica sin esperar a que haya una crisis. Las asociaciones de pacientes
+(en Dinamarca, Diabetesforeningen) ofrecen grupos y campamentos.
+
+
+Alertas y reglas sugeridas para la app
+Estas reglas traducen las secciones anteriores a lógica de la app. Todos los umbrales
+deberían poder ajustarse en un perfil configurado por el médico, con los de ISPAD como
+valores por defecto.
+
+
+
+
+                                                                                       10 / 12
+ Disparador                              Prioridad   Mensaje o acción sugerida
+
+ Glucosa menor de 54 mg/dL (3,0          Urgente     Alarma sonora a todos los cuidadores +
+ mmol/L)                                             pasos de tratamiento de hipoglucemia
+
+ Glucosa menor de 70 mg/dL (3,9          Alta        "Dar azúcar rápido y volver a medir en
+ mmol/L)                                             15 min" + temporizador
+
+ Sigue baja 15 min después de tratar     Alta        "Repetir el tratamiento"
+
+ Caída rápida (flecha hacia abajo)       Media       Aviso preventivo
+ cerca de 80 mg/dL
+
+ Glucosa mayor de 250 mg/dL (13,9        Media       "Medir cetonas en sangre"
+ mmol/L) durante más de 2 h
+
+ Cetonas de 1,5 mmol/L o más             Alta        "Llamar al equipo de diabetes" + botón
+                                                     de llamada
+
+ Cetonas de 3 mmol/L o más, o vómitos    Urgente     "Ir a urgencias / llamar al 112"
+ con cetonas
+
+ Sin datos del sensor por más de 20      Media       "Revisar el sensor o medir en el dedo"
+ min
+
+ Glucagón o insulina cerca de vencer     Baja        Recordatorio
+
+ Cambio de catéter o sensor pendiente    Baja        Recordatorio
+
+
+Pantallas de informe recomendadas: tiempo en rango de 14 días, gráfico de perfil diario
+(AGP), número de hipoglucemias por semana, HbA1c estimada y un informe en PDF para
+llevar a la consulta.
+
+Sobre datos y regulación: los datos de salud de menores son sensibles según el RGPD.
+Las funciones que solo informan y registran son más simples de lanzar. Si la app llega a
+recomendar dosis o a decidir tratamientos, pasa a ser un producto sanitario y necesita
+certificación.
+
+
+Fuentes
+    ISPAD 2022: Hipoglucemia en niños y adolescentes (en español)
+    ISPAD 2022: Manejo de días de enfermedad (en español)
+    ISPAD 2022: Objetivos glucémicos y monitoreo
+    ISPAD 2024: Actualización de objetivos glucémicos
+    ISPAD 2022: Diabetes en preescolares
+
+
+
+
+                                                                                           11 / 12
+   ISPAD 2022: Cetoacidosis diabética
+   ISPAD 2024: Detección y estadios de la diabetes tipo 1
+   EASD/ISPAD: Ejercicio con sensores de glucosa
+   EMA: Teizeild (teplizumab)
+
+Las fuentes se consultaron mediante resúmenes de búsqueda; antes de publicar la app
+conviene que un endocrinólogo pediátrico revise los textos.
+
+
+
+
+                                                                                  12 / 12
+
+Enlaces de las fuentes:
+- https://ispad.org/asset/056427F5-B8B2-424D-86153CD0F6A1A33F
+- https://www.ispad.org/asset/FD1E38F7-A3DC-47C5-87BC5D7A9599AE99
+- https://pmc.ncbi.nlm.nih.gov/articles/10107615/
+- https://karger.com/hrp/article/97/6/546/918393/International-Society-for-Pediatric-and-Adolescent
+- https://pmc.ncbi.nlm.nih.gov/articles/PMC10108244/
+- https://renaissance.stonybrookmedicine.edu/system/files/Ch.11._ISPAD_Guidelines_DKA_HHS_Pediatric_Diabetes_2022-_.pdf
+- https://karger.com/hrp/article/97/6/529/917924/ISPAD-Clinical-Practice-Consensus-Guidelines-2024
+- https://pmc.ncbi.nlm.nih.gov/articles/PMC7702152
+- https://www.ema.europa.eu/en/medicines/human/EPAR/teizeild
