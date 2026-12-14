@@ -8,13 +8,14 @@ import { HYPO_RECHECK_MIN } from '../lib/ispad';
 import { below, fmtGlucose, fmtThreshold, unitLabel } from '../lib/units';
 import { statusOf } from '../lib/stats';
 import { fmtTime, HOUR, MIN } from '../lib/time';
-import { demoPlan } from '../data/demo';
+import { planOn, useStore } from '../data/store';
 import type { HypoCause } from '../data/types';
 
 /** "Si está baja": paso a paso con el plan que cargó la familia según su médica. */
 export function Hypo() {
   const { t, f, patient, unit, locale, hypo, hypoLog, treatHypo, resolveHypo } = useApp();
   const { recent } = useAlerts();
+  const { items } = useStore();
   const [clock, setClock] = useState(Date.now());
   useEffect(() => {
     const id = setInterval(() => setClock(Date.now()), 1000);
@@ -29,7 +30,7 @@ export function Hypo() {
   const remaining = lastTreat ? Math.max(0, lastTreat + HYPO_RECHECK_MIN * MIN - clock) : 0;
   const recheckDue = !!hypo && remaining === 0;
 
-  const nextMeal = demoPlan(patient.id, clock).find((i) => i.kind === 'meal' && i.time > clock);
+  const nextMeal = planOn(patient.id, clock, items).find((i) => i.kind === 'meal' && i.time > clock);
   const snackNeeded = !nextMeal || nextMeal.time - clock > HOUR;
   const lowStr = `${fmtThreshold(tg.low, unit, locale)} ${unitLabel(unit)}`;
   const mm = Math.floor(remaining / 60000);

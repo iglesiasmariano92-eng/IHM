@@ -18,6 +18,14 @@ npm run preview
 
 Stack: Vite + React 19 + TypeScript, `vite-plugin-pwa` (manifest + service worker). Sin backend por ahora.
 
+## Probar la app
+
+- GitHub Pages (se publica sola con cada push): https://iglesiasmariano92-eng.github.io/IHM/
+  Hace falta activarlo una vez en Settings → Pages → Source: **GitHub Actions**.
+- Netlify: conectar el repo; `netlify.toml` ya tiene la configuración.
+
+En el celular, abrir el link y elegir "Agregar a pantalla de inicio" para usarla como app.
+
 ## Estructura
 
 ```
@@ -40,7 +48,7 @@ docs/                     contenido médico de referencia
 
 - [x] **Paso 1**: esqueleto de la PWA con las 5 pestañas y datos de demo, modo claro/oscuro, ES/EN/DA y selector de pacientes.
 - [x] **Contenido ISPAD**: mg/dL ↔ mmol/L, objetivos por defecto, reglas de alerta, "Si está baja", días de enfermedad y cetonas, control antes del ejercicio, métricas de 14 días con AGP y módulo "Aprender". En Ajustes hay un escenario de demo (normal, baja, alta sostenida) para probar los avisos.
-- [ ] Paso 2: Plan del día editable y registro manual (IndexedDB)
+- [x] **Paso 2**: plan editable (agregar, editar, borrar, copiar el día anterior), texto para la escuela, registro manual de glucosa y notas, perfil editable y nuevos pacientes. Todo se guarda en el dispositivo (IndexedDB).
 - [ ] Paso 3: escaneo de comida con IA y código de barras
 - [ ] Paso 4: historial y patrones (AGP, PDF)
 - [ ] Paso 5: Dexcom y Apple Salud / Health Connect

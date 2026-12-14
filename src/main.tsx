@@ -4,14 +4,20 @@ import { registerSW } from 'virtual:pwa-register';
 import './sources';
 import { AppProvider } from './state/AppContext';
 import { App } from './App';
+import { initStore } from './data/store';
 import './styles.css';
 
-registerSW({ immediate: true });
+// El service worker no está disponible en todos los entornos (por ejemplo, en un marco con restricciones).
+try {
+  registerSW({ immediate: true });
+} catch {
+  /* sin modo offline */
+}
 
-createRoot(document.getElementById('root')!).render(
+initStore().then(() => createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <AppProvider>
       <App />
     </AppProvider>
   </StrictMode>
-);
+));

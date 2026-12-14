@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 
 export type Tab = 'home' | 'plan' | 'scan' | 'recipes' | 'history';
-export type Page = Tab | 'hypo' | 'sick' | 'learn';
-const pages: Page[] = ['home', 'plan', 'scan', 'recipes', 'history', 'hypo', 'sick', 'learn'];
+export type Page = Tab | 'hypo' | 'sick' | 'learn' | 'profile';
+const pages: Page[] = ['home', 'plan', 'scan', 'recipes', 'history', 'hypo', 'sick', 'learn', 'profile'];
 
 export interface Route {
   page: Page;

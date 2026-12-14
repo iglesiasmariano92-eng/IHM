@@ -8,9 +8,12 @@ import { History } from './screens/History';
 import { Hypo } from './screens/Hypo';
 import { Sick } from './screens/Sick';
 import { Learn } from './screens/Learn';
+import { Profile } from './screens/Profile';
+import { useApp } from './state/AppContext';
 
 export function App() {
   const { page, tab, rest, params } = useRoute();
+  const { patient } = useApp();
   return (
     <div className="app">
       {page === 'home' && <Home />}
@@ -21,6 +24,7 @@ export function App() {
       {page === 'hypo' && <Hypo />}
       {page === 'sick' && <Sick />}
       {page === 'learn' && <Learn id={rest[0]} />}
+      {page === 'profile' && <Profile key={`${rest[0] ?? ''}${patient.id}`} isNew={rest[0] === 'new'} />}
       <TabBar current={tab} />
     </div>
   );

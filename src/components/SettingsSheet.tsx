@@ -26,6 +26,11 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
         </button>
       ))}
 
+      <div className="btn-row">
+        <a className="btn secondary" href="#/profile" onClick={onClose}>{t.profile.edit}</a>
+        <a className="btn secondary" href="#/profile/new" onClick={onClose}>{t.profile.add}</a>
+      </div>
+
       <h3>{t.settings.targets}</h3>
       <div className="card" style={{ fontSize: 12, color: 'var(--muted)', lineHeight: 1.5 }}>
         {f(t.settings.targetsList, {

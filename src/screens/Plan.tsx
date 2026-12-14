@@ -1,22 +1,34 @@
 import { useState } from 'react';
 import { useApp } from '../state/AppContext';
-import { demoDays, demoPlan } from '../data/demo';
-import { fmtTime } from '../lib/time';
 import { useAlerts } from '../state/useAlerts';
+import { copyDay, itemsOn, useStore, type Item } from '../data/store';
+import { demoDays } from '../data/demo';
+import { DAY, fmtTime } from '../lib/time';
 import { ExerciseCheck } from '../components/ExerciseCheck';
+import { ItemSheet } from '../components/ItemSheet';
+import { ShareSheet } from '../components/ShareSheet';
+import type { PlanItem } from '../data/types';
 
 export function Plan({ initialDay }: { initialDay: number }) {
   const { t, f, patient, locale, ketones } = useApp();
   const { recent } = useAlerts();
-  const days = demoDays(5);
+  const { items: all } = useStore();
+  const days = demoDays(7);
   const [sel, setSel] = useState(Math.min(Math.max(initialDay, 0), days.length - 1));
-  const items = demoPlan(patient.id, days[sel]);
+  const [editing, setEditing] = useState<Item | 'new' | null>(null);
+  const [sharing, setSharing] = useState(false);
+  const day = days[sel];
+  const items = itemsOn(patient.id, day, all);
+  const plan = items.filter((i): i is PlanItem => i.kind !== 'note');
+  const prev = day - DAY;
+  const prevPlan = itemsOn(patient.id, prev, all).filter((i) => i.kind !== 'note');
 
-  const carbs = items.reduce((s, i) => s + (i.kind === 'meal' ? i.carbs : 0), 0);
-  const acts = items.filter((i) => i.kind === 'activity');
+  const carbs = plan.reduce((s, i) => s + (i.kind === 'meal' ? i.carbs : 0), 0);
+  const acts = plan.filter((i) => i.kind === 'activity');
   const minutes = acts.reduce((s, i) => s + i.minutes, 0);
-  const pct = Math.round((carbs / patient.carbGoal) * 100);
+  const pct = patient.carbGoal ? Math.round((carbs / patient.carbGoal) * 100) : 0;
   const sport = acts.find((a) => a.intensity !== 'low');
+  const weekday = (d: number) => new Date(d).toLocaleDateString(locale, { weekday: 'long' });
 
   return (
     <>
@@ -59,35 +71,49 @@ export function Plan({ initialDay }: { initialDay: number }) {
           <ul className="timeline">
             {items.map((it) => {
               const food = it.kind === 'meal';
+              const note = it.kind === 'note';
               return (
                 <li key={it.id}>
                   <div className="time">{fmtTime(it.time, locale)}</div>
-                  <div className="item">
-                    <div className={`dot ${food ? 'food-bg' : 'move-bg'}`} />
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div className="tt">{it.title}</div>
-                      <div className="ts">{it.kind === 'meal' ? it.foods : `${it.minutes} ${t.common.min} · ${t.intensityLong[it.intensity]}`}</div>
+                  <button className="item" onClick={() => setEditing(it)}>
+                    <div className={`dot ${food ? 'food-bg' : note ? 'note-bg' : 'move-bg'}`} />
+                    <div style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
+                      <div className="tt">{it.kind === 'note' ? t.form.kinds.note : it.title}</div>
+                      <div className="ts">
+                        {it.kind === 'meal' ? it.foods : it.kind === 'activity' ? `${it.minutes} ${t.common.min} · ${t.intensityLong[it.intensity]}` : it.text}
+                      </div>
                     </div>
-                    <div className={`tag ${food ? 'food-c' : 'move-c'}`}>
-                      {it.kind === 'meal' ? `${it.carbs} g` : t.intensity[it.intensity]}
-                    </div>
-                  </div>
+                    {it.kind !== 'note' && (
+                      <div className={`tag ${food ? 'food-c' : 'move-c'}`}>
+                        {it.kind === 'meal' ? `${it.carbs} g` : t.intensity[it.intensity]}
+                      </div>
+                    )}
+                  </button>
                 </li>
               );
             })}
           </ul>
         ) : (
-          <div className="placeholder">{t.plan.empty}</div>
+          <div className="placeholder">
+            {t.plan.empty}
+            {prevPlan.length > 0 && (
+              <button className="btn secondary" onClick={() => copyDay(patient.id, prev, day)}>
+                {f(t.planExtra.copyFrom, { day: weekday(prev) })}
+              </button>
+            )}
+          </div>
         )}
+        {items.length > 0 && <p className="fine" style={{ margin: 0 }}>{t.planExtra.tapToEdit}</p>}
 
         {sport && <ExerciseCheck activity={sport} last={recent?.[recent.length - 1]} ketones={ketones} />}
 
         <div className="btn-row">
-          <button className="btn primary" disabled title={t.plan.comingSoon}>{t.plan.add}</button>
-          <button className="btn secondary" disabled title={t.plan.comingSoon}>{t.plan.share}</button>
+          <button className="btn primary" onClick={() => setEditing('new')}>{t.plan.add}</button>
+          <button className="btn secondary" onClick={() => setSharing(true)} disabled={!plan.length}>{t.plan.share}</button>
         </div>
-        <p className="fine">{t.plan.comingSoon}</p>
       </main>
+      {editing && <ItemSheet day={day} item={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} />}
+      {sharing && <ShareSheet day={day} items={plan} onClose={() => setSharing(false)} />}
     </>
   );
 }

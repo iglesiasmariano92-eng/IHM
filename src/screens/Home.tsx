@@ -1,4 +1,5 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
+import { RecordSheet } from '../components/RecordSheet';
 import { useApp } from '../state/AppContext';
 import { useReadings } from '../state/useReadings';
 import { useAlerts } from '../state/useAlerts';
@@ -6,7 +7,7 @@ import { navigate } from '../state/router';
 import { average, lowEpisodes, statusOf, timeInRange, trendFrom } from '../lib/stats';
 import { fmtGlucose, fmtThreshold, unitLabel } from '../lib/units';
 import { HOUR, MIN, startOfDay } from '../lib/time';
-import { demoPlan } from '../data/demo';
+import { planOn, useStore } from '../data/store';
 import { GlucoseChart } from '../components/GlucoseChart';
 import { Icon, TrendArrow } from '../components/Icon';
 import { TopBar } from '../components/TopBar';
@@ -16,6 +17,8 @@ import { PlanRow } from './PlanRow';
 export function Home() {
   const { t, f, patient, locale, unit } = useApp();
   const { alerts } = useAlerts();
+  const { items } = useStore();
+  const [recording, setRecording] = useState(false);
   const tg = patient.targets;
   // Ventana fija por minuto para que el hook no se recalcule en cada render.
   const now = Math.floor(Date.now() / MIN) * MIN;
@@ -31,7 +34,7 @@ export function Home() {
   const ago = last ? Math.max(0, Math.round((Date.now() - last.time) / MIN)) : 0;
   const ok = status === 'inRange';
 
-  const upcoming = demoPlan(patient.id, now).filter((i) => i.time > now).slice(0, 2);
+  const upcoming = planOn(patient.id, now, items).filter((i) => i.time > now).slice(0, 2);
   const until = (t0: number) => {
     const m = Math.round((t0 - now) / MIN);
     return m < 60 ? f(t.home.inMin, { n: m }) : f(t.home.inH, { n: Math.round(m / 60) });
@@ -86,11 +89,17 @@ export function Home() {
           <div className="card" style={{ fontSize: 13, color: 'var(--muted)' }}>{t.home.nothingNext}</div>
         )}
 
-        <button className="btn primary" onClick={() => navigate('plan', { day: '1' })}>
-          <Icon name="plan" size={20} style={{ marginRight: 8 }} />{t.home.planTomorrow}
-        </button>
+        <div className="btn-row">
+          <button className="btn secondary" onClick={() => setRecording(true)}>
+            <Icon name="drop" size={18} style={{ marginRight: 6 }} />{t.record.button}
+          </button>
+          <button className="btn primary" onClick={() => navigate('plan', { day: '1' })}>
+            <Icon name="plan" size={18} style={{ marginRight: 6 }} />{t.home.planTomorrow}
+          </button>
+        </div>
         <p className="fine">{t.home.sensorNote}</p>
       </main>
+      {recording && <RecordSheet onClose={() => setRecording(false)} />}
     </>
   );
 }

@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { HypoCause, HypoEvent, KetoneReading, Patient } from '../data/types';
-import { demoPatients } from '../data/demo';
+import { useStore } from '../data/store';
 import { detectLang, dictionaries, fmt, locales, type Dict, type Lang } from '../i18n';
 import type { Unit } from '../lib/units';
 import { setDemoScenario, type DemoScenario } from '../sources/DemoSource';
@@ -57,7 +57,7 @@ function usePersisted<T>(key: string, initial: () => T): [T, (v: T | ((p: T) => 
 const defaultUnit = (): Unit => (detectLang() === 'da' ? 'mmol' : 'mgdl');
 
 export function AppProvider({ children }: { children: ReactNode }) {
-  const patients = demoPatients;
+  const { patients } = useStore();
   const [patientId, setPatientId] = usePersisted('patient', () => patients[0].id);
   const [theme, setTheme] = usePersisted<ThemePref>('theme', () => 'system');
   const [lang, setLang] = usePersisted<Lang>('lang', detectLang);
@@ -111,7 +111,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setHypos((all) => all.map((h) => (h.patientId === patient.id && !h.resolvedAt ? { ...h, resolvedAt: Date.now(), cause } : h)))
   };
 
-  const memo = useMemo(() => value, [value.patient, theme, lang, unit, scenario, allKetones, allHypos]); // eslint-disable-line react-hooks/exhaustive-deps
+  const memo = useMemo(() => value, [patients, value.patient, theme, lang, unit, scenario, allKetones, allHypos]); // eslint-disable-line react-hooks/exhaustive-deps
   return <Ctx.Provider value={memo}>{children}</Ctx.Provider>;
 }
 
