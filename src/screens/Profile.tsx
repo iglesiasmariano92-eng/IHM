@@ -74,12 +74,12 @@ export function Profile({ isNew }: { isNew: boolean }) {
               {(['pens', 'pump', 'aid'] as Therapy[]).map((x) => <button type="button" key={x} aria-pressed={p.therapy === x} onClick={() => set('therapy', x)}>{t.settings.therapy[x]}</button>)}
             </div>
           </div>
-          <div className="field">
+          {!isNew && patient.sourceId === 'demo' && <div className="field">
             <span>{t.profile.source}</span>
             <div className="seg">
               {(['demo', 'manual'] as const).map((x) => <button type="button" key={x} aria-pressed={p.sourceId === x} onClick={() => set('sourceId', x)}>{t.profile.sources[x]}</button>)}
             </div>
-          </div>
+          </div>}
           <label className="field">
             <span>{t.profile.sensor}</span>
             <input value={p.sensorLabel} onChange={(e) => set('sensorLabel', e.target.value)} placeholder="FreeStyle Libre, Dexcom…" />

@@ -1,11 +1,11 @@
 /**
- * Datos de la familia, guardados en el dispositivo (IndexedDB). La primera vez se cargan los
- * pacientes y el plan de demo. Las lecturas de glucosa manuales se suman a las del sensor.
+ * Datos de la familia, guardados en el dispositivo (IndexedDB). La primera vez la familia elige
+ * empezar con sus datos o ver la demo (pacientes y plan inventados). Las lecturas de glucosa manuales se suman a las del sensor.
  */
 import { useSyncExternalStore } from 'react';
-import type { Activity, Meal, Note, Patient, PlanItem, Reading } from './types';
+import type { Activity, Meal, Note, Patient, PlanItem, Product, Reading } from './types';
 import { demoPatients, demoPlan } from './demo';
-import { getAll, put, putMany, remove } from './db';
+import { clear, getAll, put, putMany, remove } from './db';
 import { DAY, startOfDay } from '../lib/time';
 import { ISPAD_TARGETS } from '../lib/ispad';
 
@@ -22,9 +22,10 @@ interface State {
   patients: Patient[];
   items: Item[];
   readings: ManualReading[];
+  products: Product[];
 }
 
-let state: State = { ready: false, patients: [], items: [], readings: [] };
+let state: State = { ready: false, patients: [], items: [], readings: [], products: [] };
 let version = 0;
 const listeners = new Set<() => void>();
 
@@ -36,19 +37,12 @@ function emit(next: Partial<State>) {
 
 export const uid = (p: string) => `${p}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
 
-/** Carga inicial. Si no hay nada guardado, siembra los datos de demo (de ayer a dentro de 5 días). */
+/** Carga inicial. Si no hay nada guardado, la app muestra la bienvenida (ver Welcome). */
 export async function initStore(): Promise<void> {
   if (state.ready) return;
-  let [patients, items, readings] = await Promise.all([
-    getAll<Patient>('patients'), getAll<Item>('items'), getAll<ManualReading>('readings')
+  let [patients, items, readings, products] = await Promise.all([
+    getAll<Patient>('patients'), getAll<Item>('items'), getAll<ManualReading>('readings'), getAll<Product>('products')
   ]);
-  if (!patients.length) {
-    patients = demoPatients;
-    const today = startOfDay(Date.now());
-    items = patients.flatMap((p) => Array.from({ length: 7 }, (_, i) => demoPlan(p.id, today + (i - 1) * DAY)).flat());
-    await putMany('patients', patients);
-    await putMany('items', items);
-  }
   // Migración: la paciente de demo pasó a ser María Paz, con el rango de su médica (70–170).
   const old = patients.find((p) => p.id === 'martina' && p.name === 'Martina');
   if (old) {
@@ -56,7 +50,28 @@ export async function initStore(): Promise<void> {
     patients = patients.map((p) => (p === old ? fixed : p));
     await put('patients', fixed);
   }
-  emit({ ready: true, patients, items, readings });
+  emit({ ready: true, patients, items, readings, products });
+  // Pide al navegador que no borre los datos por falta de espacio o de uso (Safari los borra a los 7 días si no está instalada).
+  navigator.storage?.persist?.().catch(() => undefined);
+}
+
+/** Carga los pacientes y el plan de demo (de ayer a dentro de 5 días). */
+export async function seedDemo(): Promise<void> {
+  const fresh = demoPatients.filter((d) => !state.patients.some((p) => p.id === d.id));
+  const today = startOfDay(Date.now());
+  const items = fresh.flatMap((p) => Array.from({ length: 7 }, (_, i) => demoPlan(p.id, today + (i - 1) * DAY)).flat());
+  emit({ patients: [...state.patients, ...fresh], items: [...state.items, ...items] });
+  await putMany('patients', fresh);
+  await putMany('items', items);
+}
+
+export const isDemo = (p: Patient) => p.sourceId === 'demo';
+
+/** Borra los pacientes de demo (y su plan) cuando ya hay al menos un paciente real. */
+export async function removeDemoPatients(): Promise<void> {
+  const demo = state.patients.filter(isDemo);
+  if (demo.length === state.patients.length) return;
+  for (const p of demo) await deletePatient(p.id);
 }
 
 export function getState(): State {
@@ -155,4 +170,69 @@ export async function addReading(patientId: string, mgdl: number, time: number):
 export async function deleteReading(id: string): Promise<void> {
   emit({ readings: state.readings.filter((r) => r.id !== id) });
   await remove('readings', id);
+}
+
+// ---- Productos (código de barras o cargados a mano) ----
+
+export async function saveProduct(p: Product): Promise<void> {
+  const exists = state.products.some((x) => x.id === p.id);
+  emit({ products: exists ? state.products.map((x) => (x.id === p.id ? p : x)) : [...state.products, p] });
+  await put('products', p);
+}
+
+export async function deleteProduct(id: string): Promise<void> {
+  emit({ products: state.products.filter((x) => x.id !== id) });
+  await remove('products', id);
+}
+
+// ---- Copia de seguridad ----
+
+/** Lo que se guarda en localStorage y también va en la copia (preferencias, cetonas y bajas). */
+const LOCAL_KEYS = ['patient', 'theme', 'lang', 'unit', 'ketones', 'hypos'];
+
+export interface Backup {
+  app: 'glucly';
+  version: 1;
+  createdAt: number;
+  patients: Patient[];
+  items: Item[];
+  readings: ManualReading[];
+  products: Product[];
+  local: Record<string, string>;
+}
+
+export function exportBackup(): Backup {
+  const local: Record<string, string> = {};
+  for (const k of LOCAL_KEYS) {
+    const v = localStorage.getItem(`glucly.${k}`);
+    if (v != null) local[k] = v;
+  }
+  const { patients, items, readings, products } = state;
+  return { app: 'glucly', version: 1, createdAt: Date.now(), patients, items, readings, products, local };
+}
+
+export function parseBackup(text: string): Backup | null {
+  try {
+    const b = JSON.parse(text) as Partial<Backup>;
+    if (b.app !== 'glucly' || !Array.isArray(b.patients) || !b.patients.length) return null;
+    return {
+      app: 'glucly', version: 1, createdAt: Number(b.createdAt) || 0, patients: b.patients,
+      items: Array.isArray(b.items) ? b.items : [], readings: Array.isArray(b.readings) ? b.readings : [],
+      products: Array.isArray(b.products) ? b.products : [], local: b.local && typeof b.local === 'object' ? b.local : {}
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** Reemplaza todo lo guardado en este dispositivo por la copia. */
+export async function importBackup(b: Backup): Promise<void> {
+  await Promise.all((['patients', 'items', 'readings', 'products'] as const).map((s) => clear(s)));
+  await putMany('patients', b.patients);
+  await putMany('items', b.items);
+  await putMany('readings', b.readings);
+  await putMany('products', b.products);
+  for (const k of LOCAL_KEYS) {
+    if (b.local[k] != null) localStorage.setItem(`glucly.${k}`, String(b.local[k]));
+  }
 }

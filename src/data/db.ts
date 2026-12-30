@@ -2,13 +2,14 @@
  * IndexedDB mínimo (sin dependencias). Si el navegador no lo permite (modo privado, marco
  * con restricciones), cae a memoria: la app sigue funcionando pero no guarda entre visitas.
  */
-export type StoreName = 'patients' | 'items' | 'readings';
+export type StoreName = 'patients' | 'items' | 'readings' | 'products';
+const STORES: StoreName[] = ['patients', 'items', 'readings', 'products'];
 
 const DB_NAME = 'glucly';
-const VERSION = 1;
+const VERSION = 2;
 
 let dbp: Promise<IDBDatabase | null> | null = null;
-const memory: Record<StoreName, Map<string, unknown>> = { patients: new Map(), items: new Map(), readings: new Map() };
+const memory: Record<StoreName, Map<string, unknown>> = { patients: new Map(), items: new Map(), readings: new Map(), products: new Map() };
 
 function open(): Promise<IDBDatabase | null> {
   if (dbp) return dbp;
@@ -18,7 +19,7 @@ function open(): Promise<IDBDatabase | null> {
       const req = indexedDB.open(DB_NAME, VERSION);
       req.onupgradeneeded = () => {
         const db = req.result;
-        for (const s of ['patients', 'items', 'readings'] as StoreName[]) {
+        for (const s of STORES) {
           if (!db.objectStoreNames.contains(s)) db.createObjectStore(s, { keyPath: 'id' });
         }
       };
@@ -78,4 +79,14 @@ export async function remove(store: StoreName, id: string): Promise<void> {
     return;
   }
   await tx(db, store, 'readwrite', (s) => s.delete(id));
+}
+
+/** Vacía un almacén (para restaurar una copia de seguridad). */
+export async function clear(store: StoreName): Promise<void> {
+  const db = await open();
+  if (!db) {
+    memory[store].clear();
+    return;
+  }
+  await tx(db, store, 'readwrite', (s) => s.clear());
 }

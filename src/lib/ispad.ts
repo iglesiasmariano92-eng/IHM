@@ -1,7 +1,7 @@
 /**
  * Valores por defecto según las guías pediátricas de ISPAD 2022/2024.
  * Son editables: en uso real los ajusta la familia según lo que indica su médica.
- * Fuente: docs/contenido-diabetes-t1.txt
+ * Fuente: ISPAD 2022/2024 (ver GLUCLY-SPEC.md, "Contenido médico")
  */
 import type { Targets } from '../data/types';
 

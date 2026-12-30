@@ -36,10 +36,11 @@ src/
   components/             TopBar, TabBar, GlucoseChart, SettingsSheet, Icon
   data/types.ts           Paciente, Lectura, Comida, Actividad, Nota
   data/demo.ts            pacientes y planes de demo
+  data/store.ts           datos en IndexedDB, copia de seguridad
+  lib/off.ts, barcode.ts  Open Food Facts y lector de códigos (nativo o ZXing)
   sources/                GlucoseSource (abstracción) + DemoSource
   lib/                    estadísticas (TIR/TBR/TAR, CV, GMI, AGP), unidades, objetivos ISPAD, reglas de alerta, ejercicio
 tests/                    pruebas (vitest) de unidades, estadísticas, alertas y ejercicio
-docs/                     contenido médico de referencia
   i18n/                   es / en / da
   state/                  contexto (paciente, tema, idioma) y hooks
 ```
@@ -49,7 +50,10 @@ docs/                     contenido médico de referencia
 - [x] **Paso 1**: esqueleto de la PWA con las 5 pestañas y datos de demo, modo claro/oscuro, ES/EN/DA y selector de pacientes.
 - [x] **Contenido ISPAD**: mg/dL ↔ mmol/L, objetivos por defecto, reglas de alerta, "Si está baja", días de enfermedad y cetonas, control antes del ejercicio, métricas de 14 días con AGP y módulo "Aprender". En Ajustes hay un escenario de demo (normal, baja, alta sostenida) para probar los avisos.
 - [x] **Paso 2**: plan editable (agregar, editar, borrar, copiar el día anterior), texto para la escuela, registro manual de glucosa y notas, perfil editable y nuevos pacientes. Todo se guarda en el dispositivo (IndexedDB).
-- [ ] Paso 3: escaneo de comida con IA y código de barras
-- [ ] Paso 4: historial y patrones (AGP, PDF)
+- [x] **Recetas**: 23 recetas según el tipo de día (deporte, caminata, tranquilo) y cómo viene la glucosa.
+- [x] **Listo para usar con datos reales**: bienvenida (empezar con sus datos o ver la demo), registro manual sin avisos de "sin sensor", borrar pacientes de demo, copia de seguridad (descargar / restaurar) e informe del historial para imprimir o guardar en PDF.
+- [x] Paso 3a: código de barras (cámara o número) con Open Food Facts y "Mis alimentos" guardados en el teléfono.
+- [ ] Paso 3b: foto del plato con IA (necesita un servidor y una clave de API)
+- [ ] Paso 4: patrones automáticos e importar datos del sensor (CSV de LibreView)
 - [ ] Paso 5: Dexcom y Apple Salud / Health Connect
 - [ ] Paso 6: avisos legales, cuentas y tiendas

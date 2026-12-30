@@ -1,5 +1,5 @@
 /**
- * Módulo educativo para familias (español). Fuente: docs/contenido-diabetes-t1.txt,
+ * Módulo educativo para familias (español). Fuente: el documento de contenido ISPAD 2022/2024 resumido en GLUCLY-SPEC.md,
  * basado en ISPAD 2022/2024. Pendiente de revisión por un endocrinólogo pediátrico.
  * Las dosis de insulina no se calculan ni se sugieren: se explican conceptos.
  */

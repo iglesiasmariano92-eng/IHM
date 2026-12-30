@@ -1,5 +1,5 @@
 /**
- * Reglas de alerta (ver docs/contenido-diabetes-t1.txt, "Alertas y reglas sugeridas").
+ * Reglas de alerta (ISPAD 2022/2024; ver GLUCLY-SPEC.md, "Contenido médico").
  * Los umbrales salen del perfil del paciente (ISPAD por defecto, editables por su médica).
  * Estas alertas complementan, no reemplazan, las alarmas del sensor.
  */
@@ -43,8 +43,8 @@ export function evaluateAlerts({ patient, readings, ketones, hypo, plan, now, un
   const out: Alert[] = [];
   const last = readings[readings.length - 1];
 
-  // Sin datos del sensor por más de 20 min.
-  if (!last || now - last.time > 20 * MIN) {
+  // Sin datos del sensor por más de 20 min (no aplica si la familia carga las mediciones a mano).
+  if (patient.sourceId !== 'manual' && (!last || now - last.time > 20 * MIN)) {
     out.push({ key: 'noData', id: 'noData', priority: 'medium', action: 'sensor', vars: { n: last ? Math.round((now - last.time) / MIN) : 0 } });
   }
 

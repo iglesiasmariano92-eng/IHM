@@ -7,7 +7,7 @@ import { navigate } from '../state/router';
 import { average, lowEpisodes, statusOf, timeInRange, trendFrom } from '../lib/stats';
 import { fmtGlucose, fmtThreshold, unitLabel } from '../lib/units';
 import { HOUR, MIN, startOfDay } from '../lib/time';
-import { planOn, useStore } from '../data/store';
+import { isDemo, planOn, useStore } from '../data/store';
 import { GlucoseChart } from '../components/GlucoseChart';
 import { Icon, TrendArrow } from '../components/Icon';
 import { TopBar } from '../components/TopBar';
@@ -49,7 +49,7 @@ export function Home() {
 
         <section className="hero" aria-live="polite">
           <div className="hero-top">
-            <div className="hero-sub">{patient.name} · {patient.sensorLabel} · {t.common.demo}</div>
+            <div className="hero-sub">{[patient.name, patient.sensorLabel, isDemo(patient) ? t.common.demo : patient.sourceId === 'manual' ? t.settings.manual : ''].filter(Boolean).join(' · ')}</div>
             {status && <div className={`pill ${ok ? '' : 'warn'}`}>{t.status[status]}</div>}
           </div>
           {last ? (
@@ -62,13 +62,13 @@ export function Home() {
               <div className="hero-meta">{f(t.home.minutesAgo, { n: ago })} · {t.trend[trend]}</div>
             </>
           ) : (
-            <div className="hero-value"><div className="unit">{t.home.noData}</div></div>
+            <div className="hero-value"><div className="unit">{patient.sourceId === 'manual' ? t.home.noDataManual : t.home.noData}</div></div>
           )}
           <GlucoseChart readings={readings ?? []} from={from} to={now} low={tg.low} high={tg.high} label={t.home.todayCurve} locale={locale} />
         </section>
 
         <div className="stats">
-          <div className="stat"><div className="v ok">{timeInRange(today, tg.low, tg.high)}%</div><div className="l">{t.home.tir}</div></div>
+          <div className="stat"><div className="v ok">{today.length ? `${timeInRange(today, tg.low, tg.high)}%` : '–'}</div><div className="l">{t.home.tir}</div></div>
           <div className="stat"><div className="v">{today.length ? fmtGlucose(average(today), unit, locale) : '–'}</div><div className="l">{t.home.avg} {unitLabel(unit)}</div></div>
           <div className="stat">
             <div className={`v ${lows.count ? 'warn' : ''}`}>{lows.count}</div>

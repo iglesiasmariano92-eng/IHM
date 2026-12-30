@@ -4,7 +4,8 @@ import { registerSW } from 'virtual:pwa-register';
 import './sources';
 import { AppProvider } from './state/AppContext';
 import { App } from './App';
-import { initStore } from './data/store';
+import { initStore, useStore } from './data/store';
+import { Welcome } from './screens/Welcome';
 import './styles.css';
 
 // El service worker no está disponible en todos los entornos (por ejemplo, en un marco con restricciones).
@@ -14,10 +15,19 @@ try {
   /* sin modo offline */
 }
 
-initStore().then(() => createRoot(document.getElementById('root')!).render(
-  <StrictMode>
+/** Sin pacientes (primer uso) se muestra la bienvenida; después, la app. */
+function Root() {
+  const { patients } = useStore();
+  if (!patients.length) return <Welcome />;
+  return (
     <AppProvider>
       <App />
     </AppProvider>
+  );
+}
+
+initStore().then(() => createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <Root />
   </StrictMode>
 ));

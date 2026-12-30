@@ -130,3 +130,24 @@ export interface Note {
 }
 
 export type PlanItem = Meal | Activity;
+
+/** Producto envasado (de Open Food Facts por código de barras) o cargado a mano. Es de la familia, no de un paciente. */
+export interface Product {
+  /** El código de barras, o un id propio si se cargó sin código. */
+  id: string;
+  barcode?: string;
+  name: string;
+  brand?: string;
+  /** Hidratos de carbono por 100 g (o 100 ml), según la etiqueta. */
+  carbs100: number;
+  sugars100?: number;
+  fiber100?: number;
+  protein100?: number;
+  fat100?: number;
+  /** Porción de la etiqueta, en g o ml. */
+  servingG?: number;
+  servingLabel?: string;
+  image?: string;
+  source: 'off' | 'manual';
+  lastUsed: number;
+}

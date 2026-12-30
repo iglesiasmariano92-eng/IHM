@@ -1,4 +1,6 @@
+import { useRef, useState } from 'react';
 import { useApp, type ThemePref } from '../state/AppContext';
+import { exportBackup, importBackup, isDemo, parseBackup, removeDemoPatients, seedDemo } from '../data/store';
 import { langNames, type Lang } from '../i18n';
 import { fmtThreshold, unitLabel, type Unit } from '../lib/units';
 import { DAY } from '../lib/time';
@@ -10,6 +12,42 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
   const { t, f, patients, patient, setPatientId, theme, setTheme, lang, setLang, unit, setUnit, scenario, setScenario, locale } = useApp();
   const g = (v: number) => fmtThreshold(v, unit, locale);
   const tg = patient.targets;
+  const [confirmDemo, setConfirmDemo] = useState(false);
+  const [backupError, setBackupError] = useState(false);
+  const file = useRef<HTMLInputElement>(null);
+  const hasDemo = patients.some(isDemo);
+  const hasReal = patients.some((p) => !isDemo(p));
+
+  const download = async () => {
+    const name = `glucly-${new Date().toISOString().slice(0, 10)}.json`;
+    const blob = new Blob([JSON.stringify(exportBackup())], { type: 'application/json' });
+    const f0 = new File([blob], name, { type: 'application/json' });
+    // En el celular, compartir permite guardarla en Archivos, Drive o mandarla por mail.
+    if (navigator.canShare?.({ files: [f0] })) {
+      try {
+        await navigator.share({ files: [f0], title: name });
+        return;
+      } catch (e) {
+        if ((e as Error).name === 'AbortError') return;
+      }
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+
+  const restore = async (fl: File | undefined) => {
+    if (!fl) return;
+    const b = parseBackup(await fl.text());
+    if (file.current) file.current.value = '';
+    if (!b) return setBackupError(true);
+    const date = new Date(b.createdAt).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' });
+    if (!window.confirm(f(t.settings.backupConfirm, { date }))) return;
+    await importBackup(b);
+    location.reload();
+  };
 
   return (
     <Sheet title={t.settings.title} onClose={onClose}>
@@ -20,7 +58,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
           <span className="grow">
             <span style={{ display: 'block', fontWeight: 600 }}>{p.name}</span>
             <span style={{ display: 'block', fontSize: 12, color: 'var(--muted)' }}>
-              {f(t.settings.age, { n: p.age })} · {t.settings.therapy[p.therapy]} · {p.sensorLabel}
+              {f(t.settings.age, { n: p.age })} · {t.settings.therapy[p.therapy]} · {p.sensorLabel || t.settings.manual}
             </span>
           </span>
         </button>
@@ -37,11 +75,11 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
           lo: g(tg.low), hi: g(tg.high), vlo: g(tg.veryLow), vhi: g(tg.veryHigh), u: unitLabel(unit),
           tir: tg.tirGoal, tbr: tg.tbrGoal, tbr54: tg.tbr54Goal, tar: tg.tarGoal, tar250: tg.tar250Goal, cv: tg.cvGoal
         })}
-        <div style={{ marginTop: 6 }}>{f(t.settings.emergency, { n: patient.emergencyNumber, team: patient.diabetesTeamPhone })}</div>
+        <div style={{ marginTop: 6 }}>{f(t.settings.emergency, { n: patient.emergencyNumber, team: patient.diabetesTeamPhone || '–' })}</div>
       </div>
 
-      <h3>{t.settings.supplies}</h3>
-      <div className="card list">
+      {patient.supplies.length > 0 && <h3>{t.settings.supplies}</h3>}
+      {patient.supplies.length > 0 && <div className="card list">
         {patient.supplies.map((s) => {
           const days = Math.ceil((s.due - Date.now()) / DAY);
           return (
@@ -53,7 +91,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
             </div>
           );
         })}
-      </div>
+      </div>}
 
       <h3>{t.settings.unit}</h3>
       <div className="seg">
@@ -76,12 +114,37 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
         ))}
       </div>
 
-      <h3>{t.settings.demo}</h3>
-      <div className="seg">
-        {(['normal', 'low', 'high'] as DemoScenario[]).map((s) => (
-          <button key={s} aria-pressed={scenario === s} onClick={() => setScenario(s)}>{t.settings.scenarios[s]}</button>
-        ))}
+      <h3>{t.settings.backup}</h3>
+      <p className="muted" style={{ margin: '0 0 8px', fontSize: 12, lineHeight: 1.45 }}>{t.settings.backupBody}</p>
+      <div className="btn-row">
+        <button className="btn secondary" onClick={download}>{t.settings.backupDownload}</button>
+        <button className="btn secondary" onClick={() => { setBackupError(false); file.current?.click(); }}>{t.settings.backupRestore}</button>
       </div>
+      <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => restore(e.target.files?.[0])} />
+      {backupError && <p className="form-error" role="alert">{t.settings.backupBad}</p>}
+
+      {isDemo(patient) && (
+        <>
+          <h3>{t.settings.demo}</h3>
+          <div className="seg">
+            {(['normal', 'low', 'high'] as DemoScenario[]).map((s) => (
+              <button key={s} aria-pressed={scenario === s} onClick={() => setScenario(s)}>{t.settings.scenarios[s]}</button>
+            ))}
+          </div>
+        </>
+      )}
+      {hasDemo && hasReal && (
+        <>
+          <p className="muted" style={{ margin: '12px 0 8px', fontSize: 12 }}>{t.settings.removeDemoBody}</p>
+          <button className="btn secondary" style={{ width: '100%' }}
+            onClick={async () => { if (!confirmDemo) return setConfirmDemo(true); await removeDemoPatients(); setPatientId(patients.find((p) => !isDemo(p))!.id); onClose(); }}>
+            {confirmDemo ? t.settings.confirmAgain : t.settings.removeDemo}
+          </button>
+        </>
+      )}
+      {!hasDemo && (
+        <button className="btn secondary" style={{ width: '100%', marginTop: 12 }} onClick={() => seedDemo()}>{t.settings.addDemo}</button>
+      )}
 
       <p className="fine">{t.settings.legal}</p>
     </Sheet>

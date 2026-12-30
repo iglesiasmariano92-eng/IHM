@@ -6,6 +6,8 @@ import { fmtGlucose, fmtThreshold, unitLabel } from '../lib/units';
 import { TITR, METRICS_DAYS } from '../lib/ispad';
 import { DAY, MIN, startOfDay } from '../lib/time';
 import { AgpChart } from '../components/AgpChart';
+import { Icon } from '../components/Icon';
+import { isDemo } from '../data/store';
 
 /** Historial: métricas de ISPAD sobre 7/14/30 días, AGP y bajas por franja. */
 export function History() {
@@ -36,18 +38,24 @@ export function History() {
     { k: 'low', label: f(t.history.labels.low, { lo: g(tg.veryLow), hi: g(tg.low) }), goal: `<${tg.tbrGoal} %`, ok: m.br.low + m.br.veryLow < tg.tbrGoal },
     { k: 'veryLow', label: f(t.history.labels.veryLow, { v: g(tg.veryLow) }), goal: `<${tg.tbr54Goal} %`, ok: m.br.veryLow < tg.tbr54Goal }
   ];
+  const dateStr = (d: number) => new Date(d).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' });
   const pct = (v: number) => `${v.toLocaleString(locale, { maximumFractionDigits: 1 })} %`;
 
   return (
     <>
-      <header className="page-title"><h1>{t.history.title}</h1><p>{patient.name} · {t.common.demo}</p></header>
+      <header className="page-title no-print"><h1>{t.history.title}</h1><p>{patient.name}{isDemo(patient) ? ` · ${t.common.demo}` : ''}</p></header>
+      <header className="print-only print-head">
+        <h1>{f(t.history.printTitle, { name: patient.name })}</h1>
+        <p>{f(t.history.printMeta, { from: dateStr(from), to: dateStr(now), today: dateStr(Date.now()) })}{isDemo(patient) ? ` · ${t.common.demo}` : ''}</p>
+      </header>
       <main className="screen" style={{ marginTop: 14 }}>
-        <div className="seg">
+        <div className="seg no-print">
           {[7, 14, 30].map((n) => (
             <button key={n} aria-pressed={range === n} onClick={() => setRange(n)}>{f(t.history.days, { n })}</button>
           ))}
         </div>
         {range !== METRICS_DAYS && <p className="fine" style={{ textAlign: 'left' }}>{t.history.window}</p>}
+        {!rs.length ? <div className="card muted">{t.history.empty}</div> : <>
 
         <section className="card">
           <h2 className="card-title">{t.history.ranges}</h2>
@@ -111,7 +119,11 @@ export function History() {
           </div>
         </section>
 
-        <div className="placeholder">{t.history.comingSoon}</div>
+        </>}
+        <button className="btn secondary no-print" disabled={!rs.length} onClick={() => window.print()}>
+          <Icon name="book" size={18} style={{ marginRight: 6 }} />{t.history.print}
+        </button>
+        <p className="fine print-only">{t.settings.legal}</p>
       </main>
     </>
   );
