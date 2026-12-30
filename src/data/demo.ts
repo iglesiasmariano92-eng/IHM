@@ -8,31 +8,43 @@ import { ISPAD_TARGETS } from '../lib/ispad';
  */
 const inDays = (n: number) => startOfDay(Date.now()) + n * DAY;
 
+/** Tres pacientes inventados: dos chicos que dependen de sus padres y un joven de 18 años autónomo. */
 export const demoPatients: Patient[] = [
   {
-    // Rango indicado por su médica: 70–170 mg/dL.
-    id: 'mariapaz', name: 'María Paz', age: 9, weightKg: 30,
-    targets: { ...ISPAD_TARGETS, high: 170 }, carbGoal: 200, therapy: 'pens',
-    hypoPlan: { fastCarbsG: 9, foods: 'Jugo de naranja (90 ml) o 3 tabletas de glucosa' },
+    id: 'demo7', name: 'Valentina', age: 7, weightKg: 23,
+    targets: { ...ISPAD_TARGETS }, carbGoal: 170, therapy: 'pens',
+    hypoPlan: { fastCarbsG: 7, foods: 'Jugo de naranja (70 ml) o 2 tabletas de glucosa' },
     glucagon: { kind: 'nasal', dose: '3 mg (1 dispositivo)', locations: 'Casa, escuela y mochila' },
-    emergencyNumber: '112', diabetesTeamPhone: '+54 11 0000-0000',
+    emergencyNumber: '107', diabetesTeamPhone: '+54 11 0000-0000',
     supplies: [
-      { id: 's1', kind: 'glucagon', label: 'Glucagón nasal (escuela)', due: inDays(5) },
-      { id: 's2', kind: 'sensor', label: 'Cambio de sensor', due: inDays(2) },
-      { id: 's3', kind: 'insulin', label: 'Lapicera abierta', due: inDays(18) },
-      { id: 's4', kind: 'ketoneStrips', label: 'Tiras de cetonas', due: inDays(120) }
+      { id: 'v1', kind: 'glucagon', label: 'Glucagón nasal (escuela)', due: inDays(5) },
+      { id: 'v2', kind: 'sensor', label: 'Cambio de sensor', due: inDays(2) },
+      { id: 'v3', kind: 'insulin', label: 'Lapicera abierta', due: inDays(18) }
     ],
     sourceId: 'demo', sensorLabel: 'FreeStyle Libre'
   },
   {
-    id: 'tomas', name: 'Tomás', age: 14, weightKg: 52,
-    targets: { ...ISPAD_TARGETS, high: 170 }, carbGoal: 240, therapy: 'aid',
-    hypoPlan: { fastCarbsG: 15, foods: 'Gel de glucosa o gaseosa con azúcar (150 ml)', aidFastCarbsG: 8 },
-    glucagon: { kind: 'injectable', dose: '1 mg', locations: 'Casa y mochila' },
-    emergencyNumber: '112', diabetesTeamPhone: '+54 11 0000-0000',
+    id: 'demo10', name: 'Sofía', age: 10, weightKg: 32,
+    targets: { ...ISPAD_TARGETS }, carbGoal: 200, therapy: 'pens',
+    hypoPlan: { fastCarbsG: 10, foods: 'Jugo de naranja (100 ml) o 3 tabletas de glucosa' },
+    glucagon: { kind: 'nasal', dose: '3 mg (1 dispositivo)', locations: 'Casa, escuela y mochila' },
+    emergencyNumber: '107', diabetesTeamPhone: '+54 11 0000-0000',
     supplies: [
-      { id: 't1', kind: 'catheter', label: 'Cambio de catéter', due: inDays(1) },
-      { id: 't2', kind: 'glucagon', label: 'Glucagón (casa)', due: inDays(200) }
+      { id: 's1', kind: 'glucagon', label: 'Glucagón nasal (escuela)', due: inDays(40) },
+      { id: 's2', kind: 'sensor', label: 'Cambio de sensor', due: inDays(6) },
+      { id: 's4', kind: 'ketoneStrips', label: 'Tiras de cetonas', due: inDays(120) }
+    ],
+    sourceId: 'demo', sensorLabel: 'Dexcom G7'
+  },
+  {
+    id: 'demo18', name: 'Tomás', age: 18, weightKg: 70,
+    targets: { ...ISPAD_TARGETS }, carbGoal: 260, therapy: 'aid',
+    hypoPlan: { fastCarbsG: 15, foods: 'Gel de glucosa o gaseosa con azúcar (150 ml)', aidFastCarbsG: 8 },
+    glucagon: { kind: 'nasal', dose: '3 mg (1 dispositivo)', locations: 'Casa y mochila' },
+    emergencyNumber: '107', diabetesTeamPhone: '+54 11 0000-0000',
+    supplies: [
+      { id: 't1', kind: 'catheter', label: 'Cambio de pod', due: inDays(1) },
+      { id: 't2', kind: 'glucagon', label: 'Glucagón (mochila)', due: inDays(200) }
     ],
     sourceId: 'demo', sensorLabel: 'Dexcom G7'
   }
@@ -60,9 +72,27 @@ const weekend: Tpl[] = [
   { k: 'meal', h: 21, m: 0, slot: 'dinner', title: 'Cena', foods: 'Tarta de verduras', carbs: 40 }
 ];
 
+// Tomás (18): facultad, gimnasio y salidas.
+const adultWeekday: Tpl[] = [
+  { k: 'meal', h: 8, m: 0, slot: 'breakfast', title: 'Desayuno', foods: 'Tostadas integrales con huevo y café con leche', carbs: 45 },
+  { k: 'meal', h: 13, m: 30, slot: 'lunch', title: 'Almuerzo en la facultad', foods: 'Wrap de pollo y una fruta', carbs: 60 },
+  { k: 'meal', h: 17, m: 30, slot: 'afternoon', title: 'Merienda', foods: 'Yogur con granola', carbs: 30 },
+  { k: 'act', h: 19, m: 0, title: 'Gimnasio (pesas)', minutes: 60, intensity: 'high', type: 'mixed' },
+  { k: 'meal', h: 21, m: 0, slot: 'dinner', title: 'Cena', foods: 'Arroz con carne y verduras', carbs: 70 }
+];
+
+const adultWeekend: Tpl[] = [
+  { k: 'meal', h: 11, m: 0, slot: 'breakfast', title: 'Desayuno tarde', foods: 'Medialunas y café con leche', carbs: 55 },
+  { k: 'act', h: 12, m: 30, title: 'Fútbol con amigos', minutes: 90, intensity: 'high', type: 'mixed' },
+  { k: 'meal', h: 15, m: 0, slot: 'lunch', title: 'Almuerzo', foods: 'Hamburguesa con papas', carbs: 80 },
+  { k: 'meal', h: 22, m: 0, slot: 'dinner', title: 'Cena con amigos', foods: 'Pizza (3 porciones)', carbs: 90 }
+];
+
 export function demoPlan(patientId: string, day: number): PlanItem[] {
   const dow = new Date(day).getDay();
-  const tpl = dow === 0 || dow === 6 ? weekend : weekday;
+  const we = dow === 0 || dow === 6;
+  const adult = patientId === 'demo18';
+  const tpl = adult ? (we ? adultWeekend : adultWeekday) : we ? weekend : weekday;
   const key = startOfDay(day);
   return tpl.map((x, i) => {
     const id = `${patientId}-${key}-${i}`;

@@ -43,12 +43,17 @@ export async function initStore(): Promise<void> {
   let [patients, items, readings, products] = await Promise.all([
     getAll<Patient>('patients'), getAll<Item>('items'), getAll<ManualReading>('readings'), getAll<Product>('products')
   ]);
-  // Migración: la paciente de demo pasó a ser María Paz, con el rango de su médica (70–170).
-  const old = patients.find((p) => p.id === 'martina' && p.name === 'Martina');
-  if (old) {
-    const fixed = { ...old, name: 'María Paz', targets: { ...old.targets, high: old.targets.high === 180 ? 170 : old.targets.high } };
-    patients = patients.map((p) => (p === old ? fixed : p));
-    await put('patients', fixed);
+  // Migración: si quedaron pacientes de demo de una versión anterior, se reemplazan por los actuales.
+  const stale = patients.filter((p) => isDemo(p) && !demoPatients.some((d) => d.id === p.id));
+  if (stale.length) {
+    const ids = new Set(stale.map((p) => p.id));
+    const oldItems = items.filter((i) => ids.has(i.patientId));
+    patients = patients.filter((p) => !ids.has(p.id));
+    items = items.filter((i) => !ids.has(i.patientId));
+    await Promise.all([...stale.map((p) => remove('patients', p.id)), ...oldItems.map((i) => remove('items', i.id))]);
+    state = { ...state, patients, items };
+    await seedDemo();
+    ({ patients, items } = state);
   }
   emit({ ready: true, patients, items, readings, products });
   // Pide al navegador que no borre los datos por falta de espacio o de uso (Safari los borra a los 7 días si no está instalada).
