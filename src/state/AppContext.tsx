@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { HypoCause, HypoEvent, KetoneReading, Patient } from '../data/types';
-import { useStore } from '../data/store';
+import { addKetone, resolveHypo, treatHypo, useStore } from '../data/store';
 import { detectLang, dictionaries, fmt, locales, type Dict, type Lang } from '../i18n';
 import type { Unit } from '../lib/units';
 import { setDemoScenario, type DemoScenario } from '../sources/DemoSource';
@@ -57,14 +57,12 @@ function usePersisted<T>(key: string, initial: () => T): [T, (v: T | ((p: T) => 
 const defaultUnit = (): Unit => (detectLang() === 'da' ? 'mmol' : 'mgdl');
 
 export function AppProvider({ children }: { children: ReactNode }) {
-  const { patients } = useStore();
+  const { patients, ketones: allKetones, hypos: allHypos } = useStore();
   const [patientId, setPatientId] = usePersisted('patient', () => patients[0].id);
   const [theme, setTheme] = usePersisted<ThemePref>('theme', () => 'system');
   const [lang, setLang] = usePersisted<Lang>('lang', detectLang);
   const [unit, setUnit] = usePersisted<Unit>('unit', defaultUnit);
   const [scenario, setScenarioState] = usePersisted<DemoScenario>('demoScenario', () => 'normal');
-  const [allKetones, setKetones] = usePersisted<Record<string, KetoneReading[]>>('ketones', () => ({}));
-  const [allHypos, setHypos] = usePersisted<HypoEvent[]>('hypos', () => []);
 
   setDemoScenario(scenario);
   const patient = patients.find((p) => p.id === patientId) ?? patients[0];
@@ -86,7 +84,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     document.documentElement.lang = lang;
   }, [lang]);
 
-  const ketones = allKetones[patient.id] ?? [];
+  const ketones = allKetones.filter((k) => k.patientId === patient.id).sort((x, y) => x.time - y.time);
   const hypoLog = allHypos.filter((h) => h.patientId === patient.id);
   const hypo = hypoLog.find((h) => !h.resolvedAt) ?? null;
 
@@ -96,19 +94,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setScenario: (s) => { setDemoScenario(s); setScenarioState(s); },
     t: dictionaries[lang], locale: locales[lang], f: fmt,
     ketones,
-    addKetone: (mmol) =>
-      setKetones((all) => ({ ...all, [patient.id]: [...(all[patient.id] ?? []), { time: Date.now(), mmol }] })),
+    addKetone: (mmol) => addKetone(patient.id, mmol),
     hypo,
     hypoLog,
-    treatHypo: (mgdl) =>
-      setHypos((all) => {
-        const open = all.find((h) => h.patientId === patient.id && !h.resolvedAt);
-        if (open) return all.map((h) => (h === open ? { ...h, treatments: [...h.treatments, Date.now()] } : h));
-        const now = Date.now();
-        return [...all, { id: `h${now}`, patientId: patient.id, start: now, mgdl, treatments: [now] }];
-      }),
-    resolveHypo: (cause) =>
-      setHypos((all) => all.map((h) => (h.patientId === patient.id && !h.resolvedAt ? { ...h, resolvedAt: Date.now(), cause } : h)))
+    treatHypo: (mgdl) => treatHypo(patient.id, mgdl),
+    resolveHypo: (cause) => resolveHypo(patient.id, cause)
   };
 
   const memo = useMemo(() => value, [patients, value.patient, theme, lang, unit, scenario, allKetones, allHypos]); // eslint-disable-line react-hooks/exhaustive-deps

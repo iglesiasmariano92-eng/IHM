@@ -18,7 +18,7 @@ import { PlanRow } from './PlanRow';
 export function Home() {
   const { t, f, patient, locale, unit } = useApp();
   const { alerts } = useAlerts();
-  const { items, doses } = useStore();
+  const { items, doses, readOnly } = useStore();
   const [recording, setRecording] = useState<false | 'glucose' | 'insulin'>(false);
   const [editDose, setEditDose] = useState<InsulinDose | null>(null);
   const tg = patient.targets;
@@ -58,6 +58,7 @@ export function Home() {
     <>
       <TopBar alerts={alerts} />
       <main className="screen" style={{ marginTop: 12 }}>
+        {readOnly && <a className="callout info" href="#/account" style={{ textDecoration: 'none', color: 'inherit' }}>{t.account.readOnly}</a>}
         {top[0] && <AlertCard alert={top[0]} compact />}
 
         <section className="hero" aria-live="polite">

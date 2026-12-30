@@ -3,9 +3,9 @@
  * empezar con sus datos o ver la demo (pacientes y plan inventados). Las lecturas de glucosa manuales se suman a las del sensor.
  */
 import { useSyncExternalStore } from 'react';
-import type { Activity, InsulinDose, Meal, Note, Patient, PlanItem, Product, Reading } from './types';
+import type { Activity, HypoCause, HypoEvent, InsulinDose, KetoneReading, Meal, Note, Patient, PlanItem, Product, Reading } from './types';
 import { demoPatients, demoPlan } from './demo';
-import { clear, getAll, put, putMany, remove } from './db';
+import { clear, getAll, put as dbPut, putMany as dbPutMany, remove as dbRemove, type StoreName } from './db';
 import { DAY, startOfDay } from '../lib/time';
 import { ISPAD_TARGETS } from '../lib/ispad';
 
@@ -18,6 +18,11 @@ export interface ManualReading extends Reading {
   source: 'manual' | 'import';
 }
 
+export interface KetoneEntry extends KetoneReading {
+  id: string;
+  patientId: string;
+}
+
 interface State {
   ready: boolean;
   patients: Patient[];
@@ -25,9 +30,44 @@ interface State {
   readings: ManualReading[];
   products: Product[];
   doses: InsulinDose[];
+  ketones: KetoneEntry[];
+  hypos: HypoEvent[];
+  /** Solo lectura: el teléfono está en una familia con el rol "ver" (por ejemplo, la escuela). */
+  readOnly: boolean;
 }
 
-let state: State = { ready: false, patients: [], items: [], readings: [], products: [], doses: [] };
+let state: State = { ready: false, patients: [], items: [], readings: [], products: [], doses: [], ketones: [], hypos: [], readOnly: false };
+
+// ---- Cambios para sincronizar (ver src/sync) ----
+
+/** Tipo de registro en la nube. Los pacientes de demo y sus datos nunca se sincronizan. */
+export type SyncKind = 'patient' | 'item' | 'reading' | 'dose' | 'product' | 'ketone' | 'hypo';
+type ChangeHook = (kind: SyncKind, id: string, data: unknown | null) => void;
+let changeHook: ChangeHook | null = null;
+export const setChangeHook = (h: ChangeHook | null) => { changeHook = h; };
+
+const KIND: Record<StoreName, SyncKind> = { patients: 'patient', items: 'item', readings: 'reading', doses: 'dose', products: 'product' };
+const demoIds = new Set(demoPatients.map((p) => p.id));
+const syncable = (kind: SyncKind, v: { id: string; patientId?: string; sourceId?: string }) =>
+  kind === 'patient' ? v.sourceId !== 'demo' && !demoIds.has(v.id) : !(v.patientId && demoIds.has(v.patientId));
+function track(kind: SyncKind, v: { id: string; patientId?: string; sourceId?: string }, deleted = false) {
+  if (changeHook && syncable(kind, v)) changeHook(kind, v.id, deleted ? null : v);
+}
+async function put<T extends { id: string }>(store: StoreName, v: T) {
+  track(KIND[store], v);
+  await dbPut(store, v);
+}
+async function putMany<T extends { id: string }>(store: StoreName, vs: T[]) {
+  vs.forEach((v) => track(KIND[store], v));
+  await dbPutMany(store, vs);
+}
+async function remove<T extends { id: string }>(store: StoreName, v: T) {
+  track(KIND[store], v, true);
+  await dbRemove(store, v.id);
+}
+/** En modo solo lectura no se guarda nada (la escuela ve, pero no cambia los datos de la familia). */
+const blocked = () => state.readOnly;
+export const setReadOnly = (v: boolean) => emit({ readOnly: v });
 let version = 0;
 const listeners = new Set<() => void>();
 
@@ -53,12 +93,12 @@ export async function initStore(): Promise<void> {
     const oldItems = items.filter((i) => ids.has(i.patientId));
     patients = patients.filter((p) => !ids.has(p.id));
     items = items.filter((i) => !ids.has(i.patientId));
-    await Promise.all([...stale.map((p) => remove('patients', p.id)), ...oldItems.map((i) => remove('items', i.id))]);
+    await Promise.all([...stale.map((p) => dbRemove('patients', p.id)), ...oldItems.map((i) => dbRemove('items', i.id))]);
     state = { ...state, patients, items };
     await seedDemo();
     ({ patients, items } = state);
   }
-  emit({ ready: true, patients, items, readings, products, doses });
+  emit({ ready: true, patients, items, readings, products, doses, ...loadLocalLogs() });
   // Pide al navegador que no borre los datos por falta de espacio o de uso (Safari los borra a los 7 días si no está instalada).
   navigator.storage?.persist?.().catch(() => undefined);
 }
@@ -107,13 +147,18 @@ export function newPatient(name: string): Patient {
 }
 
 export async function savePatient(p: Patient): Promise<void> {
+  if (blocked()) return;
   const exists = state.patients.some((x) => x.id === p.id);
   emit({ patients: exists ? state.patients.map((x) => (x.id === p.id ? p : x)) : [...state.patients, p] });
   await put('patients', p);
 }
 
 export async function deletePatient(id: string): Promise<void> {
-  if (state.patients.length <= 1) return;
+  if (state.patients.length <= 1 || blocked()) return;
+  const patient = state.patients.find((p) => p.id === id);
+  if (!patient) return;
+  const ketones = state.ketones.filter((k) => k.patientId === id);
+  const hypos = state.hypos.filter((h) => h.patientId === id);
   const items = state.items.filter((i) => i.patientId === id);
   const readings = state.readings.filter((r) => r.patientId === id);
   const doses = state.doses.filter((d) => d.patientId === id);
@@ -121,11 +166,16 @@ export async function deletePatient(id: string): Promise<void> {
     patients: state.patients.filter((p) => p.id !== id),
     items: state.items.filter((i) => i.patientId !== id),
     readings: state.readings.filter((r) => r.patientId !== id),
-    doses: state.doses.filter((d) => d.patientId !== id)
+    doses: state.doses.filter((d) => d.patientId !== id),
+    ketones: state.ketones.filter((k) => k.patientId !== id),
+    hypos: state.hypos.filter((h) => h.patientId !== id)
   });
-  await remove('patients', id);
+  saveLocalLogs();
+  ketones.forEach((k) => track('ketone', k, true));
+  hypos.forEach((h) => track('hypo', h, true));
+  await remove('patients', patient);
   await Promise.all([
-    ...items.map((i) => remove('items', i.id)), ...readings.map((r) => remove('readings', r.id)), ...doses.map((d) => remove('doses', d.id))
+    ...items.map((i) => remove('items', i)), ...readings.map((r) => remove('readings', r)), ...doses.map((d) => remove('doses', d))
   ]);
 }
 
@@ -143,14 +193,17 @@ export function planOn(patientId: string, day: number, items = state.items): Pla
 }
 
 export async function saveItem(item: Item): Promise<void> {
+  if (blocked()) return;
   const exists = state.items.some((x) => x.id === item.id);
   emit({ items: exists ? state.items.map((x) => (x.id === item.id ? item : x)) : [...state.items, item] });
   await put('items', item);
 }
 
 export async function deleteItem(id: string): Promise<void> {
+  const it = state.items.find((x) => x.id === id);
+  if (!it || blocked()) return;
   emit({ items: state.items.filter((x) => x.id !== id) });
-  await remove('items', id);
+  await remove('items', it);
 }
 
 /** Copia las comidas y actividades de un día a otro, a la misma hora. */
@@ -162,6 +215,7 @@ export function copyDayItems(items: PlanItem[], toDay: number): PlanItem[] {
 }
 
 export async function copyDay(patientId: string, fromDay: number, toDay: number): Promise<void> {
+  if (blocked()) return;
   const copies = copyDayItems(planOn(patientId, fromDay), toDay);
   emit({ items: [...state.items, ...copies] });
   await putMany('items', copies);
@@ -174,6 +228,7 @@ export function manualReadings(patientId: string, from: number, to: number): Man
 }
 
 export async function addReading(patientId: string, mgdl: number, time: number): Promise<void> {
+  if (blocked()) return;
   const r: ManualReading = { id: uid('r'), patientId, mgdl: Math.round(mgdl), time, source: 'manual' };
   emit({ readings: [...state.readings, r] });
   await put('readings', r);
@@ -181,6 +236,7 @@ export async function addReading(patientId: string, mgdl: number, time: number):
 
 /** Suma lecturas importadas del sensor. Si se importa dos veces el mismo período, no se duplican. */
 export async function importReadings(patientId: string, list: Reading[]): Promise<number> {
+  if (blocked()) return 0;
   const rs: ManualReading[] = list.map((r) => ({ id: `${patientId}@${r.time}`, patientId, time: r.time, mgdl: r.mgdl, source: 'import' }));
   const ids = new Set(rs.map((r) => r.id));
   const added = rs.filter((r) => !state.readings.some((x) => x.id === r.id)).length;
@@ -190,8 +246,10 @@ export async function importReadings(patientId: string, list: Reading[]): Promis
 }
 
 export async function deleteReading(id: string): Promise<void> {
-  emit({ readings: state.readings.filter((r) => r.id !== id) });
-  await remove('readings', id);
+  const r = state.readings.find((x) => x.id === id);
+  if (!r || blocked()) return;
+  emit({ readings: state.readings.filter((x) => x.id !== id) });
+  await remove('readings', r);
 }
 
 // ---- Insulina aplicada (solo registro) ----
@@ -206,27 +264,33 @@ export function lastDose(patientId: string, insulin: InsulinDose['insulin'], dos
 }
 
 export async function saveDose(d: InsulinDose): Promise<void> {
+  if (blocked()) return;
   const exists = state.doses.some((x) => x.id === d.id);
   emit({ doses: exists ? state.doses.map((x) => (x.id === d.id ? d : x)) : [...state.doses, d] });
   await put('doses', d);
 }
 
 export async function deleteDose(id: string): Promise<void> {
+  const d = state.doses.find((x) => x.id === id);
+  if (!d || blocked()) return;
   emit({ doses: state.doses.filter((x) => x.id !== id) });
-  await remove('doses', id);
+  await remove('doses', d);
 }
 
 // ---- Productos (código de barras o cargados a mano) ----
 
 export async function saveProduct(p: Product): Promise<void> {
+  if (blocked()) return;
   const exists = state.products.some((x) => x.id === p.id);
   emit({ products: exists ? state.products.map((x) => (x.id === p.id ? p : x)) : [...state.products, p] });
   await put('products', p);
 }
 
 export async function deleteProduct(id: string): Promise<void> {
+  const p = state.products.find((x) => x.id === id);
+  if (!p || blocked()) return;
   emit({ products: state.products.filter((x) => x.id !== id) });
-  await remove('products', id);
+  await remove('products', p);
 }
 
 // ---- Copia de seguridad ----
@@ -272,6 +336,7 @@ export function parseBackup(text: string): Backup | null {
 
 /** Reemplaza todo lo guardado en este dispositivo por la copia. */
 export async function importBackup(b: Backup): Promise<void> {
+  if (blocked()) return;
   await Promise.all((['patients', 'items', 'readings', 'products', 'doses'] as const).map((s) => clear(s)));
   await putMany('patients', b.patients);
   await putMany('items', b.items);
@@ -281,6 +346,9 @@ export async function importBackup(b: Backup): Promise<void> {
   for (const k of LOCAL_KEYS) {
     if (b.local[k] != null) localStorage.setItem(`glucly.${k}`, String(b.local[k]));
   }
+  const logs = loadLocalLogs();
+  logs.ketones.forEach((k) => track('ketone', k));
+  logs.hypos.forEach((h) => track('hypo', h));
 }
 
 // ---- Quién usa este teléfono (para registrar quién aplicó la insulina) ----
@@ -338,4 +406,114 @@ export async function applyTemplate(patientId: string, days: number[]): Promise<
   if (!out.length) return;
   emit({ items: [...state.items, ...out] });
   await putMany('items', out);
+}
+
+// ---- Cetonas y bajas (localStorage; también se sincronizan) ----
+
+function readJson<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(`glucly.${key}`);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function loadLocalLogs(): { ketones: KetoneEntry[]; hypos: HypoEvent[] } {
+  const raw = readJson<KetoneEntry[] | Record<string, KetoneReading[]>>('ketones', []);
+  // Formato anterior: { [patientId]: [{ time, mmol }] }.
+  const ketones = Array.isArray(raw)
+    ? raw
+    : Object.entries(raw).flatMap(([patientId, list]) => list.map((k) => ({ ...k, patientId, id: `${patientId}@${k.time}` })));
+  return { ketones, hypos: readJson<HypoEvent[]>('hypos', []) };
+}
+
+function saveLocalLogs() {
+  localStorage.setItem('glucly.ketones', JSON.stringify(state.ketones));
+  localStorage.setItem('glucly.hypos', JSON.stringify(state.hypos));
+}
+
+export function addKetone(patientId: string, mmol: number): void {
+  if (blocked()) return;
+  const time = Date.now();
+  const k: KetoneEntry = { id: `${patientId}@${time}`, patientId, time, mmol };
+  emit({ ketones: [...state.ketones, k] });
+  saveLocalLogs();
+  track('ketone', k);
+}
+
+function saveHypo(h: HypoEvent) {
+  emit({ hypos: state.hypos.some((x) => x.id === h.id) ? state.hypos.map((x) => (x.id === h.id ? h : x)) : [...state.hypos, h] });
+  saveLocalLogs();
+  track('hypo', h);
+}
+
+/** Registra que se dio azúcar: abre un episodio de baja o suma un tratamiento al que está abierto. */
+export function treatHypo(patientId: string, mgdl: number): void {
+  if (blocked()) return;
+  const now = Date.now();
+  const open = state.hypos.find((h) => h.patientId === patientId && !h.resolvedAt);
+  saveHypo(open ? { ...open, treatments: [...open.treatments, now] } : { id: `h${now}`, patientId, start: now, mgdl, treatments: [now] });
+}
+
+export function resolveHypo(patientId: string, cause?: HypoCause): void {
+  if (blocked()) return;
+  const open = state.hypos.find((h) => h.patientId === patientId && !h.resolvedAt);
+  if (open) saveHypo({ ...open, resolvedAt: Date.now(), cause });
+}
+
+// ---- Datos que llegan de la nube ----
+
+const STORE_OF: Partial<Record<SyncKind, StoreName>> = { patient: 'patients', item: 'items', reading: 'readings', dose: 'doses', product: 'products' };
+const STATE_KEY = { patient: 'patients', item: 'items', reading: 'readings', dose: 'doses', product: 'products', ketone: 'ketones', hypo: 'hypos' } as const;
+
+export interface RemoteChange {
+  kind: SyncKind;
+  id: string;
+  data: unknown | null;
+}
+
+/** Aplica cambios recibidos de otro teléfono (sin volver a mandarlos). */
+export async function applyRemote(changes: RemoteChange[]): Promise<void> {
+  if (!changes.length) return;
+  const next: Partial<State> = {};
+  const writes: Promise<void>[] = [];
+  for (const c of changes) {
+    const key = STATE_KEY[c.kind];
+    const list = ((next[key] ?? state[key]) as { id: string }[]).filter((x) => x.id !== c.id);
+    if (c.data) list.push(c.data as { id: string });
+    (next as Record<string, unknown>)[key] = list;
+    const store = STORE_OF[c.kind];
+    if (store) writes.push(c.data ? dbPut(store, c.data as { id: string }) : dbRemove(store, c.id));
+  }
+  emit(next);
+  if (next.ketones || next.hypos) saveLocalLogs();
+  await Promise.all(writes);
+}
+
+/** Todo lo que este teléfono tiene para subir (al crear la familia). */
+export function syncableSnapshot(): RemoteChange[] {
+  const out: RemoteChange[] = [];
+  const add = (kind: SyncKind, list: { id: string; patientId?: string; sourceId?: string }[]) =>
+    list.filter((v) => syncable(kind, v)).forEach((v) => out.push({ kind, id: v.id, data: v }));
+  add('patient', state.patients); add('item', state.items); add('reading', state.readings); add('dose', state.doses);
+  add('product', state.products); add('ketone', state.ketones); add('hypo', state.hypos);
+  return out;
+}
+
+/** Al unirse a una familia: se borran los datos reales de este teléfono (los de demo quedan) y llegan los de la familia. */
+export async function clearRealData(): Promise<void> {
+  const keep = (kind: SyncKind) => (v: { id: string; patientId?: string; sourceId?: string }) => !syncable(kind, v);
+  const gone = {
+    patients: state.patients.filter((v) => !keep('patient')(v)), items: state.items.filter((v) => !keep('item')(v)),
+    readings: state.readings.filter((v) => !keep('reading')(v)), doses: state.doses.filter((v) => !keep('dose')(v)),
+    products: state.products.filter((v) => !keep('product')(v))
+  };
+  emit({
+    patients: state.patients.filter(keep('patient')), items: state.items.filter(keep('item')), readings: state.readings.filter(keep('reading')),
+    doses: state.doses.filter(keep('dose')), products: state.products.filter(keep('product')),
+    ketones: state.ketones.filter(keep('ketone')), hypos: state.hypos.filter(keep('hypo'))
+  });
+  saveLocalLogs();
+  await Promise.all((Object.keys(gone) as (keyof typeof gone)[]).flatMap((k) => gone[k].map((v) => dbRemove(k, v.id))));
 }

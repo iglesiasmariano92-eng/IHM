@@ -61,6 +61,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
         <a className="btn secondary" href="#/profile/new" onClick={onClose}>{t.profile.add}</a>
       </div>
       <a className="btn secondary" style={{ marginTop: 8 }} href="#/card" onClick={onClose}>{t.card.menu}</a>
+      <a className="btn secondary" style={{ marginTop: 8 }} href="#/account" onClick={onClose}>{t.account.menu}</a>
 
       <h3>{t.settings.targets}</h3>
       <div className="card" style={{ fontSize: 12, color: 'var(--muted)', lineHeight: 1.5 }}>

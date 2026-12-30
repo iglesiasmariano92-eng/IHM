@@ -5,6 +5,7 @@ import './sources';
 import { AppProvider } from './state/AppContext';
 import { App } from './App';
 import { initStore, useStore } from './data/store';
+import { startSync } from './sync/sync';
 import { Welcome } from './screens/Welcome';
 import './styles.css';
 
@@ -26,7 +27,9 @@ function Root() {
   );
 }
 
-initStore().then(() => createRoot(document.getElementById('root')!).render(
+initStore().then(() => {
+  void startSync();
+}).then(() => createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <Root />
   </StrictMode>

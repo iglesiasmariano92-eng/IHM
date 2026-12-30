@@ -61,4 +61,5 @@ Diseño de referencia (Inicio y Plan): https://claude.ai/artifact/PN422vZ4Cw8ZDn
 - Modo adolescente o adulto: temas propios en Aprender (manejar, alcohol, viajes, transición, cansancio) y textos en primera persona.
 - Recordatorios en el calendario del teléfono (.ics) para el plan del día y los vencimientos del botiquín.
 - Con sistema automatizado, los avisos de glucosa de Glucly vienen apagados (los dan la bomba y el sensor).
-- Pendiente (necesita servidor): cuentas y datos compartidos entre cuidadores, notificaciones con la app cerrada y conexión oficial con Dexcom.
+- Cuentas con código por email y familia compartida en Supabase (`supabase/schema.sql`, `src/sync/`): roles creador, cuidador y solo lectura; invitaciones de un solo uso; datos sincronizados en vivo; los de demo nunca se suben.
+- Pendiente (necesita más servidor): notificaciones con la app cerrada y conexión oficial con Dexcom. FreeStyle Libre no tiene vía oficial para apps de terceros: se importa el archivo de LibreView.

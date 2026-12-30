@@ -59,3 +59,14 @@ tests/                    pruebas (vitest) de unidades, estadísticas, alertas y
 - [ ] Paso 4: patrones automáticos
 - [ ] Paso 5: Dexcom y Apple Salud / Health Connect
 - [ ] Paso 6: avisos legales, cuentas y tiendas
+
+## Cuentas y familia compartida (Supabase)
+
+La app funciona sin cuenta. Con cuenta, los cuidadores de una familia comparten los datos.
+
+1. En Supabase → **SQL Editor → New query**, pegar todo `supabase/schema.sql` y tocar **Run** (se puede repetir sin perder datos).
+2. Configurar el envío de emails (SMTP propio) y que la plantilla "Magic Link" muestre `{{ .Token }}` (el código).
+3. La URL del proyecto y la clave pública están en `src/sync/config.ts`.
+
+Roles: quien crea la familia (owner), cuidadores (ven y cargan) y "solo ve" (por ejemplo, la escuela).
+Los pacientes de demo nunca se suben. Si dos personas cambian lo mismo, queda el último cambio.

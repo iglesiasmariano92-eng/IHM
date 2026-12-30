@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { newPatient, savePatient, seedDemo } from '../data/store';
-import { detectLang, dictionaries, langNames, type Lang } from '../i18n';
+import { detectLang, dictionaries, langNames, locales, type Lang } from '../i18n';
 import { ISPAD_TARGETS } from '../lib/ispad';
 import { MGDL_PER_MMOL, threshold, toUnit, unitLabel, type Unit } from '../lib/units';
 import { num } from '../lib/form';
+import { AccountPanel } from '../components/AccountPanel';
 
 const read = <T,>(k: string): T | null => {
   try {
@@ -31,6 +32,7 @@ export function Welcome() {
   const [high, setHigh] = useState(show(ISPAD_TARGETS.high));
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [joining, setJoining] = useState(false);
 
   const changeUnit = (u: Unit) => {
     const toMg = (v: string) => (unit === 'mgdl' ? num(v) : num(v) * MGDL_PER_MMOL);
@@ -109,6 +111,14 @@ export function Welcome() {
           {error && <p className="form-error" role="alert">{t.form.required}</p>}
           <button className="btn primary" type="submit" disabled={busy}>{w.start}</button>
         </form>
+
+        <div className="card">
+          <div className="card-title">{w.joinTitle}</div>
+          <p className="muted" style={{ margin: '0 0 10px' }}>{w.joinBody}</p>
+          {joining ? <AccountPanel t={t} locale={locales[lang]} joinOnly /> : (
+            <button className="btn secondary" style={{ width: '100%' }} onClick={() => { write('lang', lang); write('unit', unit); setJoining(true); }}>{w.join}</button>
+          )}
+        </div>
 
         <div className="card">
           <div className="card-title">{w.demoTitle}</div>
