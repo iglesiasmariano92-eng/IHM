@@ -7,7 +7,8 @@ import { TITR, METRICS_DAYS } from '../lib/ispad';
 import { DAY, MIN, startOfDay } from '../lib/time';
 import { AgpChart } from '../components/AgpChart';
 import { Icon } from '../components/Icon';
-import { isDemo } from '../data/store';
+import { ImportCard } from '../components/ImportCard';
+import { dosesBetween, isDemo, useStore } from '../data/store';
 
 /** Historial: métricas de ISPAD sobre 7/14/30 días, AGP y bajas por franja. */
 export function History() {
@@ -17,6 +18,19 @@ export function History() {
   const from = startOfDay(now) - (range - 1) * DAY;
   const rs = useReadings(patient, from, now) ?? [];
   const tg = patient.targets;
+  const { doses: allDoses } = useStore();
+  const doses = dosesBetween(patient.id, from, now + 1, allDoses);
+  const doseDays = useMemo(() => {
+    const m = new Map<number, { rapid: number; basal: number; n: number }>();
+    for (const d of doses) {
+      const k = startOfDay(d.time);
+      const e = m.get(k) ?? { rapid: 0, basal: 0, n: 0 };
+      e[d.insulin] += d.units;
+      e.n++;
+      m.set(k, e);
+    }
+    return [...m].sort((a, b) => b[0] - a[0]);
+  }, [doses]);
 
   const m = useMemo(() => ({
     br: rangeBreakdown(rs, tg),
@@ -55,7 +69,9 @@ export function History() {
           ))}
         </div>
         {range !== METRICS_DAYS && <p className="fine" style={{ textAlign: 'left' }}>{t.history.window}</p>}
-        {!rs.length ? <div className="card muted">{t.history.empty}</div> : <>
+        {!rs.length && <div className="card muted">{t.history.empty}</div>}
+        {!rs.length && <ImportCard />}
+        {!!rs.length && <>
 
         <section className="card">
           <h2 className="card-title">{t.history.ranges}</h2>
@@ -80,11 +96,11 @@ export function History() {
 
         <div className="stats two">
           <div className="stat"><div className="v">{rs.length ? fmtGlucose(m.avg, unit, locale) : '–'}</div><div className="l">{t.history.avg} {u}</div></div>
-          <div className="stat">
+          <div className="stat report-only">
             <div className="v">{m.gmi.toLocaleString(locale)} %</div>
             <div className="l">{t.history.gmi} · {a1cToMmolMol(m.gmi)} mmol/mol</div>
           </div>
-          <div className="stat">
+          <div className="stat report-only">
             <div className={`v ${m.cv <= tg.cvGoal ? 'ok' : 'warn'}`}>{m.cv.toLocaleString(locale)} %</div>
             <div className="l">{t.history.cv} · {f(t.history.goal, { g: `≤${tg.cvGoal} %` })}</div>
           </div>
@@ -99,7 +115,8 @@ export function History() {
             </div>
           )}
         </div>
-        <p className="fine" style={{ textAlign: 'left' }}>{t.history.gmiNote}</p>
+        <p className="fine report-only" style={{ textAlign: 'left' }}>{t.history.gmiNote}</p>
+        <p className="fine no-print" style={{ textAlign: 'left', margin: 0 }}>{t.history.moreInReport}</p>
 
         <section className="card">
           <h2 className="card-title">{t.history.agp}</h2>
@@ -120,6 +137,21 @@ export function History() {
         </section>
 
         </>}
+        {doseDays.length > 0 && (
+          <section className="card">
+            <h2 className="card-title">{t.history.insulinTitle}</h2>
+            <div className="muted" style={{ fontSize: 11, marginBottom: 4 }}>{t.history.insulinCols}</div>
+            <div className="list">
+              {doseDays.map(([d, e]) => (
+                <div key={d} className="list-row">
+                  <span>{new Date(d).toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' })}</span>
+                  <span>{e.rapid.toLocaleString(locale)} U · {e.basal.toLocaleString(locale)} U</span>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+        {!!rs.length && <ImportCard />}
         <button className="btn secondary no-print" disabled={!rs.length} onClick={() => window.print()}>
           <Icon name="book" size={18} style={{ marginRight: 6 }} />{t.history.print}
         </button>

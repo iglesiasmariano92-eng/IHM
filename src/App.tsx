@@ -9,6 +9,7 @@ import { Hypo } from './screens/Hypo';
 import { Sick } from './screens/Sick';
 import { Learn } from './screens/Learn';
 import { Profile } from './screens/Profile';
+import { CareCard } from './screens/CareCard';
 import { useApp } from './state/AppContext';
 
 export function App() {
@@ -24,6 +25,7 @@ export function App() {
       {page === 'hypo' && <Hypo />}
       {page === 'sick' && <Sick />}
       {page === 'learn' && <Learn id={rest[0]} />}
+      {page === 'card' && <CareCard />}
       {page === 'profile' && <Profile key={`${rest[0] ?? ''}${patient.id}`} isNew={rest[0] === 'new'} />}
       <TabBar current={tab} />
     </div>

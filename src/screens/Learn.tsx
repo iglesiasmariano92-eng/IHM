@@ -1,5 +1,6 @@
 import { useApp } from '../state/AppContext';
-import { modules, sources, type Block } from '../content/learn';
+import { modules, sources, type Block, type Module } from '../content/learn';
+import { isSelfManaged } from '../data/store';
 import { BackHeader } from '../components/BackHeader';
 import { Disclaimer } from '../components/Disclaimer';
 import { Icon } from '../components/Icon';
@@ -31,7 +32,11 @@ function Render({ b }: { b: Block }) {
 
 /** Aprender: módulos educativos (ISPAD). #/learn y #/learn/<id>. */
 export function Learn({ id }: { id?: string }) {
-  const { t, lang } = useApp();
+  const { t, lang, patient } = useApp();
+  const self = isSelfManaged(patient);
+  const teen = modules.filter((m) => m.teen);
+  const basics = modules.filter((m) => !m.teen);
+  const groups: [string, Module[]][] = self ? [[t.learn.forYou, teen], [t.learn.basics, basics]] : [[t.learn.basics, basics], [t.learn.teens, teen]];
   const mod = modules.find((m) => m.id === id);
   const notice = lang !== 'es' && <div className="callout info">{t.learn.onlySpanish}</div>;
 
@@ -50,23 +55,28 @@ export function Learn({ id }: { id?: string }) {
 
   return (
     <>
-      <BackHeader title={t.learn.title} subtitle={t.learn.subtitle} />
+      <BackHeader title={t.learn.title} subtitle={self ? t.learn.subtitleSelf : t.learn.subtitle} />
       <main className="screen" style={{ marginTop: 14 }}>
         {notice}
+        {groups.map(([title, list]) => (
+          <section key={title} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <h2 className="section-title">{title}</h2>
         <ul className="module-list" lang="es">
-          {modules.map((m) => (
-            <li key={m.id}>
-              <a href={`#/learn/${m.id}`} className="card row module">
-                <span className={`badge-icon ${m.icon === 'alert' || m.icon === 'food' || m.icon === 'drop' ? 'food' : 'move'}`}><Icon name={m.icon} size={20} /></span>
-                <span className="grow">
-                  <span className="t" style={{ display: 'block' }}>{m.title}</span>
-                  <span className="s" style={{ display: 'block' }}>{m.summary}</span>
-                </span>
-                <Icon name="chevron" size={18} />
-              </a>
-            </li>
-          ))}
-        </ul>
+              {list.map((m) => (
+                <li key={m.id}>
+                  <a href={`#/learn/${m.id}`} className="card row module">
+                    <span className={`badge-icon ${m.icon === 'alert' || m.icon === 'food' || m.icon === 'drop' ? 'food' : 'move'}`}><Icon name={m.icon} size={20} /></span>
+                    <span className="grow">
+                      <span className="t" style={{ display: 'block' }}>{m.title}</span>
+                      <span className="s" style={{ display: 'block' }}>{m.summary}</span>
+                    </span>
+                    <Icon name="chevron" size={18} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
         <h2 className="section-title">{t.learn.sources}</h2>
         <ul className="body-list sources">
           {sources.map((s) => <li key={s.url}><a href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a></li>)}

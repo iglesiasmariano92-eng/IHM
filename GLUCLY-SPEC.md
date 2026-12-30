@@ -4,6 +4,7 @@ App (PWA, después iOS/Android con Capacitor, igual que Binderly) para padres de
 
 ## Regla de seguridad (no negociable)
 - La app **no calcula ni sugiere dosis de insulina**. Las metas de hidratos, los rangos y la conducta ante bajas y altas los carga la familia **según lo que indica su médica**.
+- Sí **registra la insulina ya aplicada** (unidades, hora y quién la aplicó), cargada a mano, para que los cuidadores no repitan una dosis. Con esos registros no se hacen cuentas: ni insulina activa, ni correcciones, ni sugerencias. Decisión tomada tras la simulación de un año (`docs/simulacion-un-anio.md`); conviene confirmarla con el equipo médico.
 - Toda estimación (hidratos de una foto, efecto de una comida) se muestra como **orientativa** y con un aviso visible.
 - Las alertas de glucosa baja o alta **no reemplazan** las alarmas del sensor (Libre/Dexcom).
 - Aviso legal, política de privacidad y condiciones (son datos de salud de menores: GDPR art. 9, consentimiento del padre o la madre).
@@ -49,3 +50,15 @@ Fuente: documento de contenido basado en ISPAD 2022/2024 (las fuentes están en 
 6. Avisos legales, cuentas y tiendas
 
 Diseño de referencia (Inicio y Plan): https://claude.ai/artifact/PN422vZ4Cw8ZDnXhKgu5em
+
+## Novedades tras la simulación de un año
+
+- Importar el archivo de LibreView o Dexcom Clarity (Historial → Datos del sensor).
+- Registro de insulina aplicada, con "¿Quién usa este teléfono?" en Ajustes.
+- Armar el plato sumando alimentos y guardarlo como comida frecuente.
+- Ficha para cuidadores con foto, plan para bajas, glucagón y contactos de la familia (imprimible).
+- Semana tipo: un día tipo de lunes a viernes y otro de fin de semana para completar el plan.
+- Modo adolescente o adulto: temas propios en Aprender (manejar, alcohol, viajes, transición, cansancio) y textos en primera persona.
+- Recordatorios en el calendario del teléfono (.ics) para el plan del día y los vencimientos del botiquín.
+- Con sistema automatizado, los avisos de glucosa de Glucly vienen apagados (los dan la bomba y el sensor).
+- Pendiente (necesita servidor): cuentas y datos compartidos entre cuidadores, notificaciones con la app cerrada y conexión oficial con Dexcom.

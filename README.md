@@ -53,7 +53,9 @@ tests/                    pruebas (vitest) de unidades, estadísticas, alertas y
 - [x] **Recetas**: 23 recetas según el tipo de día (deporte, caminata, tranquilo) y cómo viene la glucosa.
 - [x] **Listo para usar con datos reales**: bienvenida (empezar con sus datos o ver la demo), registro manual sin avisos de "sin sensor", borrar pacientes de demo, copia de seguridad (descargar / restaurar) e informe del historial para imprimir o guardar en PDF.
 - [x] Paso 3a: código de barras (cámara o número) con Open Food Facts y "Mis alimentos" guardados en el teléfono.
+- [x] **Tras la simulación de un año**: importar datos de LibreView/Dexcom Clarity, registro de insulina aplicada (sin cálculo), armar el plato, ficha para cuidadores, semana tipo, modo adolescente, recordatorios en el calendario. Ver `docs/simulacion-un-anio.md`.
 - [ ] Paso 3b: foto del plato con IA (necesita un servidor y una clave de API)
-- [ ] Paso 4: patrones automáticos e importar datos del sensor (CSV de LibreView)
+- [ ] Cuentas y datos compartidos entre cuidadores, notificaciones con la app cerrada y conexión oficial con Dexcom (necesitan servidor)
+- [ ] Paso 4: patrones automáticos
 - [ ] Paso 5: Dexcom y Apple Salud / Health Connect
 - [ ] Paso 6: avisos legales, cuentas y tiendas

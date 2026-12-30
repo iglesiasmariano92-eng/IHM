@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useApp } from '../state/AppContext';
 import { useAlerts } from '../state/useAlerts';
+import { isSelfManaged } from '../data/store';
 import { BackHeader } from '../components/BackHeader';
 import { Disclaimer } from '../components/Disclaimer';
 import { Icon } from '../components/Icon';
@@ -39,7 +40,7 @@ export function Hypo() {
 
   return (
     <>
-      <BackHeader title={t.hypo.title} subtitle={t.hypo.subtitle} />
+      <BackHeader title={isSelfManaged(patient) ? t.hypo.titleSelf : t.hypo.title} subtitle={t.hypo.subtitle} />
       <main className="screen" style={{ marginTop: 14 }}>
         {last && (
           <section className="hero compact">

@@ -9,6 +9,22 @@ import { num } from '../lib/form';
 import { Icon } from '../components/Icon';
 import { Sheet } from '../components/Sheet';
 
+export interface PlatePart {
+  id: string;
+  name: string;
+  grams?: number;
+  carbs: number;
+}
+
+const PLATE_KEY = 'glucly.plate';
+const loadPlate = (): PlatePart[] => {
+  try {
+    return JSON.parse(sessionStorage.getItem(PLATE_KEY) ?? '[]') as PlatePart[];
+  } catch {
+    return [];
+  }
+};
+
 type Lookup = { state: 'idle' } | { state: 'looking'; code: string } | { state: 'notFound' | 'offline'; code: string };
 
 /**
@@ -23,6 +39,11 @@ export function Scan() {
   const [lookup, setLookup] = useState<Lookup>({ state: 'idle' });
   const [open, setOpen] = useState<Product | null>(null);
   const [editing, setEditing] = useState<Partial<Product> | null>(null);
+  const [plate, setPlateState] = useState<PlatePart[]>(loadPlate);
+  const setPlate = (p: PlatePart[]) => {
+    setPlateState(p);
+    sessionStorage.setItem(PLATE_KEY, JSON.stringify(p));
+  };
 
   const search = async (raw: string) => {
     const c = normalizeBarcode(raw);
@@ -75,6 +96,8 @@ export function Scan() {
           </div>
         )}
 
+        <PlateCard plate={plate} setPlate={setPlate} />
+
         <div className="card ai-soon">
           <Icon name="camera" size={22} />
           <div><b>{t.scan.photo}</b><div className="muted">{t.scan.photoSoon}</div></div>
@@ -92,7 +115,7 @@ export function Scan() {
                   <b>{p.name}</b>
                   {p.brand && <span className="muted"> · {p.brand}</span>}
                 </span>
-                <span className="muted">{Math.round(p.carbs100)} g / 100 g</span>
+                <span className="muted">{p.source === 'plate' && p.servingG ? `${carbsFor(p, p.servingG)} g` : `${Math.round(p.carbs100)} g / 100 g`}</span>
                 <Icon name="chevron" size={16} />
               </button>
             ))}
@@ -114,7 +137,8 @@ export function Scan() {
           onCode={(c) => { setScanning(false); search(c); }}
         />
       )}
-      {open && <ProductSheet product={open} onClose={() => setOpen(null)} onEdit={() => { setEditing(open); setOpen(null); }} />}
+      {open && <ProductSheet product={open} onClose={() => setOpen(null)} onEdit={() => { setEditing(open); setOpen(null); }}
+        onPlate={(part) => { setPlate([...plate, part]); setOpen(null); }} />}
       {editing && (
         <ProductForm
           initial={editing}
@@ -185,7 +209,7 @@ function ScannerSheet({ onClose, onCode }: { onClose: () => void; onCode: (code:
 }
 
 /** Ficha del producto: hidratos por cantidad y "Agregar al plan de hoy". */
-function ProductSheet({ product: p, onClose, onEdit }: { product: Product; onClose: () => void; onEdit: () => void }) {
+function ProductSheet({ product: p, onClose, onEdit, onPlate }: { product: Product; onClose: () => void; onEdit: () => void; onPlate: (part: PlatePart) => void }) {
   const { t, f, patient, locale } = useApp();
   const [grams, setGrams] = useState(String(p.servingG ?? 100));
   const [slot, setSlot] = useState<MealSlot>(slotAt(Date.now()));
@@ -244,6 +268,10 @@ function ProductSheet({ product: p, onClose, onEdit }: { product: Product; onClo
 
       <button className="btn primary" disabled={added || carbs <= 0} onClick={add}>
         {added ? <><Icon name="check" size={18} style={{ marginRight: 6 }} />{t.scan.added}</> : t.scan.addMeal}
+      </button>
+      <button className="btn secondary" disabled={carbs <= 0}
+        onClick={async () => { await saveProduct({ ...p, lastUsed: Date.now() }); onPlate({ id: uid('pp'), name: p.name, grams: Math.round(g), carbs }); }}>
+        + {t.scan.addToPlate}
       </button>
       <p className="fine">{p.source === 'off' ? t.scan.fromOff : t.scan.fromYou} {t.scan.disclaimer}</p>
       <div className="btn-row">
@@ -306,5 +334,89 @@ function ProductForm({ initial, onClose, onSaved }: { initial: Partial<Product>;
         <button className="btn primary" type="submit">{t.form.save}</button>
       </form>
     </Sheet>
+  );
+}
+
+/** Plato en armado: varios alimentos con sus hidratos; se agrega al plan o se guarda como comida frecuente. */
+function PlateCard({ plate, setPlate }: { plate: PlatePart[]; setPlate: (p: PlatePart[]) => void }) {
+  const { t, patient } = useApp();
+  const [name, setName] = useState('');
+  const [carbs, setCarbs] = useState('');
+  const [slot, setSlot] = useState<MealSlot>(slotAt(Date.now()));
+  const [saving, setSaving] = useState(false);
+  const [mealName, setMealName] = useState('');
+  const [done, setDone] = useState<string | null>(null);
+  const total = plate.reduce((s, x) => s + x.carbs, 0);
+  const grams = plate.reduce((s, x) => s + (x.grams ?? 0), 0);
+  const label = plate.map((x) => (x.grams ? `${x.name} ${x.grams} g` : x.name)).join(' + ');
+
+  const quick = () => {
+    const c = num(carbs);
+    if (!name.trim() || !Number.isFinite(c) || c < 0 || c > 300) return;
+    setPlate([...plate, { id: uid('pp'), name: name.trim(), carbs: Math.round(c) }]);
+    setName('');
+    setCarbs('');
+    setDone(null);
+  };
+
+  const addToPlan = async () => {
+    await saveItem({ id: uid('i'), kind: 'meal', patientId: patient.id, time: Date.now(), slot, title: t.recipes.slots[slot], foods: label, carbs: total });
+    setDone(t.scan.added);
+    setPlate([]);
+  };
+
+  const saveMeal = async () => {
+    if (!mealName.trim()) return;
+    const g = grams > 0 ? grams : 100;
+    await saveProduct({
+      id: uid('pl'), name: mealName.trim(), carbs100: Math.round((total / g) * 1000) / 10, servingG: g,
+      servingLabel: label, source: 'plate', lastUsed: Date.now()
+    });
+    setSaving(false);
+    setMealName('');
+    setDone(t.scan.plateSaved);
+  };
+
+  return (
+    <section className="card plate">
+      <div className="section-head">
+        <h2 className="card-title" style={{ margin: 0 }}>{t.scan.plate}</h2>
+        {plate.length > 0 && <button className="btn small" onClick={() => setPlate([])}>{t.scan.plateClear}</button>}
+      </div>
+      {!plate.length && <p className="muted" style={{ margin: '4px 0 0', fontSize: 12 }}>{t.scan.plateBody}</p>}
+      {plate.map((x) => (
+        <div key={x.id} className="list-row">
+          <span className="grow">{x.name}{x.grams ? <span className="muted"> · {x.grams} g</span> : null}</span>
+          <b>{x.carbs} g</b>
+          <button className="icon-btn small" aria-label={t.scan.remove} onClick={() => setPlate(plate.filter((y) => y.id !== x.id))}><Icon name="close" size={14} /></button>
+        </div>
+      ))}
+      <form className="plate-quick" onSubmit={(e) => { e.preventDefault(); quick(); }}>
+        <input aria-label={t.scan.plateItem} placeholder={t.scan.plateItem} value={name} onChange={(e) => setName(e.target.value)} />
+        <input aria-label={t.scan.plateCarbs} placeholder={t.common.gHC} inputMode="decimal" value={carbs} onChange={(e) => setCarbs(e.target.value)} />
+        <button className="btn small" type="submit">{t.scan.plateAddQuick}</button>
+      </form>
+      {plate.length > 0 && (
+        <>
+          <div className="plate-total"><span>{t.scan.plateTotal}</span><b>{total} g</b></div>
+          <label className="field">
+            <span>{t.scan.slot}</span>
+            <select value={slot} onChange={(e) => setSlot(e.target.value as MealSlot)}>
+              {(['breakfast', 'snack', 'lunch', 'afternoon', 'dinner'] as MealSlot[]).map((s) => <option key={s} value={s}>{t.recipes.slots[s]}</option>)}
+            </select>
+          </label>
+          <button className="btn primary" onClick={addToPlan}>{t.scan.plateAdd}</button>
+          {saving ? (
+            <form className="plate-quick" onSubmit={(e) => { e.preventDefault(); saveMeal(); }}>
+              <input autoFocus aria-label={t.scan.plateName} placeholder={t.scan.plateNamePh} value={mealName} onChange={(e) => setMealName(e.target.value)} />
+              <button className="btn small" type="submit">{t.form.save}</button>
+            </form>
+          ) : (
+            <button className="btn secondary" onClick={() => setSaving(true)}>{t.scan.plateSave}</button>
+          )}
+        </>
+      )}
+      {done && <p className="muted" role="status" style={{ margin: 0, fontSize: 12 }}>✓ {done}</p>}
+    </section>
   );
 }

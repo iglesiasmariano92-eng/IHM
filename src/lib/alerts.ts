@@ -42,9 +42,11 @@ export function evaluateAlerts({ patient, readings, ketones, hypo, plan, now, un
   const t = patient.targets;
   const out: Alert[] = [];
   const last = readings[readings.length - 1];
+  // Con sistema automatizado, la bomba y el sensor ya avisan de bajas y altas: por defecto, Glucly no repite esos avisos.
+  const glucoseAlerts = patient.glucoseAlerts ?? patient.therapy !== 'aid';
 
   // Sin datos del sensor por más de 20 min (no aplica si la familia carga las mediciones a mano).
-  if (patient.sourceId !== 'manual' && (!last || now - last.time > 20 * MIN)) {
+  if (glucoseAlerts && patient.sourceId !== 'manual' && (!last || now - last.time > 20 * MIN)) {
     out.push({ key: 'noData', id: 'noData', priority: 'medium', action: 'sensor', vars: { n: last ? Math.round((now - last.time) / MIN) : 0 } });
   }
 
@@ -59,6 +61,8 @@ export function evaluateAlerts({ patient, readings, ketones, hypo, plan, now, un
       out.push({ key: 'hypoRecheck', id: 'hypoRecheck', priority: 'high', action: 'hypo', vars: { n: Math.ceil(HYPO_RECHECK_MIN - sinceTreatment) } });
     } else if (isLow && sinceTreatment !== null) {
       out.push({ key: 'repeatTreatment', id: 'repeatTreatment', priority: 'high', action: 'hypo' });
+    } else if (!glucoseAlerts) {
+      // Sin avisos de glucosa: solo se sigue un tratamiento de baja que la familia ya inició.
     } else if (below(fresh.mgdl, t.veryLow, unit)) {
       out.push({ key: 'veryLow', id: 'veryLow', priority: 'urgent', action: 'hypo', vars: { mgdl: t.veryLow } });
     } else if (isLow) {

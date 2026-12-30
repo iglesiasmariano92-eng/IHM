@@ -4,7 +4,7 @@ import { useAlerts } from '../state/useAlerts';
 import { planOn, saveItem, uid, useStore } from '../data/store';
 import { ingredientCarbs, perServing, recipeSources, recipes, type Recipe, type RecipeTag } from '../content/recipes';
 import { foods } from '../content/foods';
-import { dayType, glucoseCtx, recommend, slotAt, type DayType } from '../lib/recipes';
+import { dayType, glucoseCtx, recommend, slotAt } from '../lib/recipes';
 import { statusOf, trendFrom } from '../lib/stats';
 import { DAY, MIN, fmtTime } from '../lib/time';
 import { fromHHMM } from '../lib/form';
@@ -25,7 +25,6 @@ export function Recipes() {
   const now = Date.now();
   const todayPlan = planOn(patient.id, now, items);
   const autoDay = dayType(todayPlan);
-  const [day, setDay] = useState<DayType | null>(null);
   const [slot, setSlot] = useState<MealSlot | null>(null);
   const [carb, setCarb] = useState<CarbFilter>(null);
   const [tag, setTag] = useState<RecipeTag | null>(null);
@@ -36,7 +35,8 @@ export function Recipes() {
   const trend = recent ? trendFrom(recent) : 'unknown';
   const lastLow = hypoLog.filter((h) => h.resolvedAt).map((h) => h.resolvedAt!).sort((a, b) => b - a)[0];
   const gctx = glucoseCtx(status, trend === 'rising' || trend === 'risingFast', lastLow ? (now - lastLow) / MIN : null);
-  const activeDay = day ?? autoDay;
+  // El tipo de día sale del plan (deporte, caminata o tranquilo); no hace falta elegirlo.
+  const activeDay = autoDay;
   const activeSlot = slot ?? slotAt(now);
   const sport = todayPlan.find((i) => i.kind === 'activity' && i.intensity !== 'low');
 
@@ -56,14 +56,12 @@ export function Recipes() {
       <header className="page-title"><h1>{t.recipes.title}</h1><p>{f(t.recipes.subtitle, { name: patient.name })}</p></header>
       <main className="screen" style={{ marginTop: 14 }}>
         <section className="card">
-          <h2 className="card-title">{t.recipes.todayIs}</h2>
-          <div className="seg">
-            {(['sport', 'walk', 'rest'] as DayType[]).map((d) => (
-              <button key={d} aria-pressed={activeDay === d} onClick={() => setDay(d)}>{t.recipes.days[d]}</button>
-            ))}
+          <div className="section-head">
+            <h2 className="card-title" style={{ margin: 0 }}>{t.recipes.todayIs}</h2>
+            <span className="pill-soft">{t.recipes.days[activeDay]}</span>
           </div>
           <p className="muted" style={{ margin: '8px 0 0' }}>
-            {day === null ? (sport ? f(t.recipes.autoSport, { act: sport.title.toLowerCase(), time: fmtTime(sport.time, locale) }) : t.recipes.auto) : t.recipes.manual}
+            {sport ? f(t.recipes.autoSport, { act: sport.title.toLowerCase(), time: fmtTime(sport.time, locale) }) : t.recipes.auto}
           </p>
           <ul className="body-list" style={{ marginTop: 8 }}>{tips.map((x) => <li key={x}>{x}</li>)}</ul>
         </section>

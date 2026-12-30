@@ -1,11 +1,13 @@
 import { useRef, useState } from 'react';
 import { useApp, type ThemePref } from '../state/AppContext';
-import { exportBackup, importBackup, isDemo, parseBackup, removeDemoPatients, seedDemo } from '../data/store';
+import { exportBackup, getCaregiver, importBackup, isDemo, parseBackup, removeDemoPatients, seedDemo, setCaregiver } from '../data/store';
 import { langNames, type Lang } from '../i18n';
 import { fmtThreshold, unitLabel, type Unit } from '../lib/units';
 import { DAY } from '../lib/time';
 import type { DemoScenario } from '../sources/DemoSource';
 import { Sheet } from './Sheet';
+import { buildIcs } from '../lib/ics';
+import { saveFile } from '../lib/download';
 
 /** Selector de paciente (como el de portfolios de Binderly), unidad, tema, idioma y botiquín. */
 export function SettingsSheet({ onClose }: { onClose: () => void }) {
@@ -13,30 +15,20 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
   const g = (v: number) => fmtThreshold(v, unit, locale);
   const tg = patient.targets;
   const [confirmDemo, setConfirmDemo] = useState(false);
+  const [caregiver, setCg] = useState(getCaregiver);
   const [backupError, setBackupError] = useState(false);
   const file = useRef<HTMLInputElement>(null);
   const hasDemo = patients.some(isDemo);
   const hasReal = patients.some((p) => !isDemo(p));
 
-  const download = async () => {
-    const name = `glucly-${new Date().toISOString().slice(0, 10)}.json`;
-    const blob = new Blob([JSON.stringify(exportBackup())], { type: 'application/json' });
-    const f0 = new File([blob], name, { type: 'application/json' });
-    // En el celular, compartir permite guardarla en Archivos, Drive o mandarla por mail.
-    if (navigator.canShare?.({ files: [f0] })) {
-      try {
-        await navigator.share({ files: [f0], title: name });
-        return;
-      } catch (e) {
-        if ((e as Error).name === 'AbortError') return;
-      }
-    }
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = name;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  };
+  const download = () =>
+    saveFile(`glucly-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(exportBackup()), 'application/json');
+
+  const suppliesToCalendar = () =>
+    saveFile('glucly-vencimientos.ics', buildIcs(patient.supplies.filter((s) => s.due > Date.now() - DAY).map((s) => ({
+      uid: `${patient.id}-${s.id}-${s.due}`, start: s.due, allDay: true,
+      title: f(t.settings.supplyEvent, { name: patient.name, label: s.label }), alarmBefore: 15 * 60
+    }))), 'text/calendar');
 
   const restore = async (fl: File | undefined) => {
     if (!fl) return;
@@ -68,6 +60,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
         <a className="btn secondary" href="#/profile" onClick={onClose}>{t.profile.edit}</a>
         <a className="btn secondary" href="#/profile/new" onClick={onClose}>{t.profile.add}</a>
       </div>
+      <a className="btn secondary" style={{ marginTop: 8 }} href="#/card" onClick={onClose}>{t.card.menu}</a>
 
       <h3>{t.settings.targets}</h3>
       <div className="card" style={{ fontSize: 12, color: 'var(--muted)', lineHeight: 1.5 }}>
@@ -92,6 +85,15 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
           );
         })}
       </div>}
+      {patient.supplies.length > 0 && (
+        <button className="link-btn" onClick={suppliesToCalendar}>{t.settings.suppliesCalendar}</button>
+      )}
+
+      <h3>{t.settings.caregiver}</h3>
+      <label className="field">
+        <input value={caregiver} placeholder={t.settings.caregiverPh} onChange={(e) => { setCg(e.target.value); setCaregiver(e.target.value); }} />
+        <span style={{ fontWeight: 400, fontSize: 12 }}>{t.settings.caregiverHint}</span>
+      </label>
 
       <h3>{t.settings.unit}</h3>
       <div className="seg">

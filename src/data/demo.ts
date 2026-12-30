@@ -21,6 +21,10 @@ export const demoPatients: Patient[] = [
       { id: 'v2', kind: 'sensor', label: 'Cambio de sensor', due: inDays(2) },
       { id: 'v3', kind: 'insulin', label: 'Lapicera abierta', due: inDays(18) }
     ],
+    contacts: [
+      { id: 'vc1', relation: 'Mamá', name: 'Carolina', phone: '+54 11 0000-0001' },
+      { id: 'vc2', relation: 'Papá', name: 'Martín', phone: '+54 11 0000-0002' }
+    ],
     sourceId: 'demo', sensorLabel: 'FreeStyle Libre'
   },
   {
@@ -34,6 +38,10 @@ export const demoPatients: Patient[] = [
       { id: 's2', kind: 'sensor', label: 'Cambio de sensor', due: inDays(6) },
       { id: 's4', kind: 'ketoneStrips', label: 'Tiras de cetonas', due: inDays(120) }
     ],
+    contacts: [
+      { id: 'sc1', relation: 'Mamá', name: 'Laura', phone: '+54 11 0000-0003' },
+      { id: 'sc2', relation: 'Papá', name: 'Diego', phone: '+54 11 0000-0004' }
+    ],
     sourceId: 'demo', sensorLabel: 'Dexcom G7'
   },
   {
@@ -46,6 +54,7 @@ export const demoPatients: Patient[] = [
       { id: 't1', kind: 'catheter', label: 'Cambio de pod', due: inDays(1) },
       { id: 't2', kind: 'glucagon', label: 'Glucagón (mochila)', due: inDays(200) }
     ],
+    contacts: [{ id: 'tc1', relation: 'Mamá', name: 'Inés', phone: '+54 11 0000-0005' }],
     sourceId: 'demo', sensorLabel: 'Dexcom G7'
   }
 ];

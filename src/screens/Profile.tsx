@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import type { Patient, Supply, SupplyKind, Therapy } from '../data/types';
-import { deletePatient, newPatient, savePatient, uid } from '../data/store';
+import type { Contact, Patient, Supply, SupplyKind, Therapy } from '../data/types';
+import { deletePatient, isSelfManaged, newPatient, savePatient, uid, wantsGlucoseAlerts } from '../data/store';
 import { useApp } from '../state/AppContext';
 import { navigate } from '../state/router';
 import { ISPAD_TARGETS } from '../lib/ispad';
@@ -18,6 +18,26 @@ function NumField({ label, value, onChange, bad }: { label: string; value: numbe
       <input inputMode="decimal" value={s} onChange={(e) => { setS(e.target.value); onChange(num(e.target.value)); }} />
     </label>
   );
+}
+
+/** Achica la foto a 320 px (JPEG) para guardarla en el teléfono sin ocupar mucho. */
+async function resizePhoto(file: File): Promise<string> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((res, rej) => {
+      const i = new Image();
+      i.onload = () => res(i);
+      i.onerror = rej;
+      i.src = url;
+    });
+    const side = Math.min(img.width, img.height);
+    const c = document.createElement('canvas');
+    c.width = c.height = 320;
+    c.getContext('2d')!.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 320, 320);
+    return c.toDataURL('image/jpeg', 0.82);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
 }
 
 /** Editar el perfil (o crear un paciente). Los valores médicos los carga la familia según su médica. */
@@ -38,7 +58,10 @@ export function Profile({ isNew }: { isNew: boolean }) {
   const save = async () => {
     if (!p.name.trim()) return setError(t.form.required);
     if (!rangeOk) return setError(t.profile.invalidRange);
-    const clean: Patient = { ...p, name: p.name.trim(), supplies: p.supplies.filter((s) => s.label.trim()) };
+    const clean: Patient = {
+      ...p, name: p.name.trim(), supplies: p.supplies.filter((s) => s.label.trim()),
+      contacts: contacts.filter((c) => c.name.trim() || c.phone.trim())
+    };
     await savePatient(clean);
     setPatientId(clean.id);
     navigate('home');
@@ -51,6 +74,10 @@ export function Profile({ isNew }: { isNew: boolean }) {
     navigate('home');
   };
 
+  const contacts = p.contacts ?? [];
+  const setContact = (id: string, patch: Partial<Contact>) => set('contacts', contacts.map((c) => (c.id === id ? { ...c, ...patch } : c)));
+  const self = isSelfManaged(p);
+  const alertsOn = wantsGlucoseAlerts(p);
   const setSupply = (id: string, patch: Partial<Supply>) => set('supplies', p.supplies.map((s) => (s.id === id ? { ...s, ...patch } : s)));
   const supplyKinds: SupplyKind[] = ['glucagon', 'insulin', 'sensor', 'catheter', 'ketoneStrips'];
 
@@ -69,6 +96,25 @@ export function Profile({ isNew }: { isNew: boolean }) {
             <NumField label={t.profile.weight} value={p.weightKg ?? NaN} onChange={(n) => set('weightKg', Number.isFinite(n) ? n : undefined)} />
           </div>
           <div className="field">
+            <span>{t.profile.photo}</span>
+            <div className="photo-row">
+              {p.photo ? <img src={p.photo} alt="" /> : <div className="care-avatar" aria-hidden>{p.name[0] ?? '?'}</div>}
+              <label className="btn small">
+                {t.profile.choosePhoto}
+                <input type="file" accept="image/*" hidden onChange={async (e) => { const fl = e.target.files?.[0]; if (fl) set('photo', await resizePhoto(fl)); }} />
+              </label>
+              {p.photo && <button type="button" className="btn small" onClick={() => set('photo', undefined)}>{t.profile.removePhoto}</button>}
+            </div>
+          </div>
+          <div className="field">
+            <span>{t.profile.manages}</span>
+            <div className="seg">
+              <button type="button" aria-pressed={!self} onClick={() => set('selfManaged', false)}>{t.profile.managesFamily}</button>
+              <button type="button" aria-pressed={self} onClick={() => set('selfManaged', true)}>{f(t.profile.managesSelf, { name: p.name || '…' })}</button>
+            </div>
+            <span style={{ fontWeight: 400, fontSize: 12 }}>{t.profile.managesHint}</span>
+          </div>
+          <div className="field">
             <span>{t.profile.therapy}</span>
             <div className="seg">
               {(['pens', 'pump', 'aid'] as Therapy[]).map((x) => <button type="button" key={x} aria-pressed={p.therapy === x} onClick={() => set('therapy', x)}>{t.settings.therapy[x]}</button>)}
@@ -80,6 +126,14 @@ export function Profile({ isNew }: { isNew: boolean }) {
               {(['demo', 'manual'] as const).map((x) => <button type="button" key={x} aria-pressed={p.sourceId === x} onClick={() => set('sourceId', x)}>{t.profile.sources[x]}</button>)}
             </div>
           </div>}
+          <div className="field">
+            <span>{t.profile.glucoseAlerts}</span>
+            <div className="seg">
+              <button type="button" aria-pressed={alertsOn} onClick={() => set('glucoseAlerts', true)}>{t.profile.on}</button>
+              <button type="button" aria-pressed={!alertsOn} onClick={() => set('glucoseAlerts', false)}>{t.profile.off}</button>
+            </div>
+            {p.therapy === 'aid' && <span style={{ fontWeight: 400, fontSize: 12 }}>{t.profile.glucoseAlertsHint}</span>}
+          </div>
           <label className="field">
             <span>{t.profile.sensor}</span>
             <input value={p.sensorLabel} onChange={(e) => set('sensorLabel', e.target.value)} placeholder="FreeStyle Libre, Dexcom…" />
@@ -134,6 +188,17 @@ export function Profile({ isNew }: { isNew: boolean }) {
             <label className="field small"><span>{t.profile.emergency}</span><input inputMode="tel" value={p.emergencyNumber} onChange={(e) => set('emergencyNumber', e.target.value)} /></label>
             <label className="field small"><span>{t.profile.team}</span><input inputMode="tel" value={p.diabetesTeamPhone} onChange={(e) => set('diabetesTeamPhone', e.target.value)} /></label>
           </div>
+
+          <h3 className="field-sub">{t.profile.familyContacts}</h3>
+          {contacts.map((c) => (
+            <div key={c.id} className="card contact-edit">
+              <input aria-label={t.profile.contactRelation} placeholder={t.profile.contactRelationPh} value={c.relation} onChange={(e) => setContact(c.id, { relation: e.target.value })} />
+              <input aria-label={t.profile.contactName} placeholder={t.profile.contactName} value={c.name} onChange={(e) => setContact(c.id, { name: e.target.value })} />
+              <input aria-label={t.profile.contactPhone} placeholder={t.profile.contactPhone} inputMode="tel" value={c.phone} onChange={(e) => setContact(c.id, { phone: e.target.value })} />
+              <button type="button" className="icon-btn" aria-label={t.form.delete} onClick={() => set('contacts', contacts.filter((x) => x.id !== c.id))}>×</button>
+            </div>
+          ))}
+          <button type="button" className="btn secondary" onClick={() => set('contacts', [...contacts, { id: uid('c'), name: '', relation: '', phone: '' }])}>{t.profile.addContact}</button>
 
           <h2 className="section-title">{t.profile.supplies}</h2>
           {p.supplies.map((s) => (

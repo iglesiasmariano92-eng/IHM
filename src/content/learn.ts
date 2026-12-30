@@ -17,6 +17,8 @@ export interface Module {
   title: string;
   summary: string;
   icon: 'info' | 'alert' | 'food' | 'move' | 'school' | 'chart' | 'drop';
+  /** Temas para adolescentes y jóvenes que manejan su diabetes (escritos para ellos, en segunda persona). */
+  teen?: boolean;
   blocks: Block[];
 }
 
@@ -29,7 +31,12 @@ export const sources: { label: string; url: string }[] = [
   { label: 'ISPAD 2022: Cetoacidosis diabética', url: 'https://renaissance.stonybrookmedicine.edu/system/files/Ch.11._ISPAD_Guidelines_DKA_HHS_Pediatric_Diabetes_2022-_.pdf' },
   { label: 'ISPAD 2024: Detección y estadios de la diabetes tipo 1', url: 'https://karger.com/hrp/article/97/6/529/917924/ISPAD-Clinical-Practice-Consensus-Guidelines-2024' },
   { label: 'EASD/ISPAD: Ejercicio con sensores de glucosa', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7702152' },
-  { label: 'EMA: Teizeild (teplizumab)', url: 'https://www.ema.europa.eu/en/medicines/human/EPAR/teizeild' }
+  { label: 'EMA: Teizeild (teplizumab)', url: 'https://www.ema.europa.eu/en/medicines/human/EPAR/teizeild' },
+  { label: 'ISPAD 2022: Diabetes en la adolescencia', url: 'https://pubmed.ncbi.nlm.nih.gov/36537530/' },
+  { label: 'NHS: Diabetes tipo 1 y manejar', url: 'https://www.nhs.uk/conditions/type-1-diabetes/check-youre-safe-to-drive/' },
+  { label: 'Diabetes UK: Manejar con diabetes', url: 'https://www.diabetes.org.uk/guide-to-diabetes/life-with-diabetes/driving' },
+  { label: 'UCLH (NHS): Alcohol y diabetes tipo 1', url: 'https://uclh.nhs.uk/patients-and-visitors/patient-information-pages/drinking-alcohol-safely-type-1-diabetes' },
+  { label: 'NDSS: Alcohol y diabetes tipo 1 para jóvenes', url: 'https://www.ndss.com.au/about-diabetes/resources/find-a-resource/alcohol-type-1-diabetes-booklet/' }
 ];
 
 export const modules: Module[] = [
@@ -280,6 +287,103 @@ export const modules: Module[] = [
         'Adolescentes: los cambios hormonales suben las necesidades de insulina y hay más riesgo de saltear dosis. La autonomía se traspasa de a poco.'
       ] },
       { type: 'callout', tone: 'info', title: 'Salud emocional', text: 'Al principio es habitual que los padres sientan miedo, culpa o agotamiento. Dormir mal por las alarmas nocturnas pesa mucho. En chicos y adolescentes hay más riesgo de ansiedad, depresión y problemas con la comida, por lo que conviene pedir ayuda psicológica sin esperar a que haya una crisis. Las asociaciones de pacientes (en Dinamarca, Diabetesforeningen) ofrecen grupos y campamentos.' }
+    ]
+  },
+  {
+    id: 'manejar',
+    teen: true,
+    title: 'Manejar',
+    summary: 'Medir antes de salir y tener azúcar a mano en el auto.',
+    icon: 'alert',
+    blocks: [
+      { type: 'p', text: 'Una baja al volante es peligrosa para vos y para los demás. Con unos hábitos simples se puede manejar de forma segura.' },
+      { type: 'steps', items: [
+        'Medí la glucosa antes de manejar, aunque el viaje sea corto. Con sensor está bien, pero si marca baja confirmá con el dedo.',
+        'Si estás por debajo de 90 mg/dL (5 mmol/L), comé hidratos antes de salir y esperá a que suba.',
+        'Si estás por debajo de 70 mg/dL (3,9 mmol/L), no manejes: tratá la baja, volvé a medir y esperá a sentirte bien del todo.',
+        'En viajes largos, medí cada 2 horas.'
+      ] },
+      { type: 'callout', tone: 'warn', title: 'Si tenés síntomas manejando', text: 'Pará en un lugar seguro en cuanto puedas, sacá la llave, pasate al asiento del acompañante si es posible y tratá la baja. No sigas hasta haber vuelto a medir y sentirte bien.' },
+      { type: 'list', items: [
+        'Dejá siempre azúcar rápido y el medidor en el auto, al alcance.',
+        'Los requisitos para la licencia de conducir cambian según el país: consultalos y declará la diabetes si te lo piden.'
+      ] }
+    ]
+  },
+  {
+    id: 'alcohol',
+    teen: true,
+    title: 'Alcohol y salidas',
+    summary: 'El alcohol puede bajar la glucosa hasta el día siguiente.',
+    icon: 'drop',
+    blocks: [
+      { type: 'p', text: 'Si sos menor de edad, no tomar es lo más seguro. Si tomás, conviene saber cómo afecta a la diabetes y hablarlo antes con tu equipo.' },
+      { type: 'callout', tone: 'warn', title: 'Lo más importante', text: 'El alcohol frena la producción de glucosa del hígado. Por eso puede haber bajas de noche y hasta 12 a 24 horas después. Una baja puede confundirse con estar borracho: que tus amigos sepan la diferencia.' },
+      { type: 'list', items: [
+        'Comé algo con hidratos antes y mientras tomás. No tomes con el estómago vacío.',
+        'Antes de dormir: medí, comé una colación aunque no tengas hambre y dejá la alarma del sensor activada.',
+        'A la mañana: desayuná aunque no tengas ganas y medí temprano. Que alguien sepa cómo estás.',
+        'El glucagón puede funcionar peor después de tomar mucho alcohol: ante una baja grave, llamar a emergencias igual.',
+        'Llevá azúcar rápido, el medidor y algo que diga que tenés diabetes.',
+        'Los cambios de insulina para una salida, solo los que indique tu equipo.'
+      ] },
+      { type: 'p', text: 'Mostrales a tus amigos tu ficha (Perfil → Ficha para quien lo cuide): dice qué hacer si tenés una baja.' }
+    ]
+  },
+  {
+    id: 'independencia',
+    teen: true,
+    title: 'Viajes, estudio y trabajo',
+    summary: 'Organizarte para que la diabetes viaje con vos.',
+    icon: 'school',
+    blocks: [
+      { type: 'h', text: 'Viajes' },
+      { type: 'list', items: [
+        'Llevá el doble de insumos de lo que calculás, repartidos en dos bolsos, y la insulina siempre en el equipaje de mano.',
+        'Pedí a tu equipo una nota para el aeropuerto y una receta de repuesto.',
+        'Con cambio de horario, preguntá antes cómo acomodar la insulina lenta.',
+        'Batería externa para el teléfono: es tu sensor.'
+      ] },
+      { type: 'h', text: 'Facultad y trabajo' },
+      { type: 'list', items: [
+        'Contale a alguien de confianza qué hacer si tenés una baja.',
+        'Exámenes largos: medí antes y llevá azúcar rápido y una colación.',
+        'Turnos de noche o comidas a deshora: armá el plan con tu equipo.'
+      ] }
+    ]
+  },
+  {
+    id: 'transicion',
+    teen: true,
+    title: 'Del pediatra al médico de adultos',
+    summary: 'Un cambio que conviene preparar con tiempo.',
+    icon: 'chart',
+    blocks: [
+      { type: 'p', text: 'En algún momento vas a pasar de la atención pediátrica a la de adultos. Las guías ISPAD recomiendan prepararlo con tiempo y hacerlo cuando estés listo, no solo por la edad.' },
+      { type: 'h', text: 'Cosas que conviene saber hacer solo' },
+      { type: 'list', items: [
+        'Explicar tu tratamiento: qué insulinas usás, cuándo y el plan que te dio tu médico.',
+        'Pedir turnos, recetas e insumos, y saber qué cubre tu obra social o seguro.',
+        'Saber qué hacer en días de enfermedad y con cetonas.',
+        'Ir a la consulta con tus datos: el informe en PDF del Historial sirve para la primera visita.'
+      ] },
+      { type: 'callout', tone: 'info', text: 'Está bien que tu familia siga participando. La idea es que vos decidas cuánto.' }
+    ]
+  },
+  {
+    id: 'cansancio',
+    teen: true,
+    title: 'Cuando la diabetes cansa',
+    summary: 'Sentirse harto es común. Pedir ayuda también es parte del tratamiento.',
+    icon: 'info',
+    blocks: [
+      { type: 'p', text: 'Contar hidratos, medir, pincharse y escuchar alarmas todos los días cansa. En la adolescencia es muy común sentir enojo, frustración o ganas de no pensar en la diabetes.' },
+      { type: 'list', items: [
+        'Señales: saltear mediciones o dosis, no querer mirar los datos, discusiones constantes en casa, sentirte triste o ansioso.',
+        'Hablalo con alguien: tu familia, amigos o tu equipo. Muchos equipos tienen psicólogo.',
+        'Pedí ayuda enseguida si estás salteando insulina para bajar de peso o si tenés pensamientos de hacerte daño.'
+      ] },
+      { type: 'callout', tone: 'warn', text: 'Saltear insulina lleva a cetoacidosis, que es una emergencia. Si alguna vez te pasa, no estás solo: hablalo con tu equipo.' }
     ]
   }
 ];

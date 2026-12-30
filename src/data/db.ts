@@ -2,14 +2,14 @@
  * IndexedDB mínimo (sin dependencias). Si el navegador no lo permite (modo privado, marco
  * con restricciones), cae a memoria: la app sigue funcionando pero no guarda entre visitas.
  */
-export type StoreName = 'patients' | 'items' | 'readings' | 'products';
-const STORES: StoreName[] = ['patients', 'items', 'readings', 'products'];
+export type StoreName = 'patients' | 'items' | 'readings' | 'products' | 'doses';
+const STORES: StoreName[] = ['patients', 'items', 'readings', 'products', 'doses'];
 
 const DB_NAME = 'glucly';
-const VERSION = 2;
+const VERSION = 3;
 
 let dbp: Promise<IDBDatabase | null> | null = null;
-const memory: Record<StoreName, Map<string, unknown>> = { patients: new Map(), items: new Map(), readings: new Map(), products: new Map() };
+const memory: Record<StoreName, Map<string, unknown>> = { patients: new Map(), items: new Map(), readings: new Map(), products: new Map(), doses: new Map() };
 
 function open(): Promise<IDBDatabase | null> {
   if (dbp) return dbp;

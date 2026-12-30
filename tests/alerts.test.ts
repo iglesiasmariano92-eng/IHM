@@ -63,3 +63,15 @@ describe('antes del ejercicio', () => {
     expect(exerciseAdvice(150, 1.5, 'mgdl')).toBe('ketonesHigh');
   });
 });
+
+describe('avisos con sistema automatizado', () => {
+  it('no repite los avisos de glucosa de la bomba, salvo que se activen', async () => {
+    const { evaluateAlerts } = await import('../src/lib/alerts');
+    const now = Date.now();
+    const readings = [{ time: now - 10 * 60000, mgdl: 60 }, { time: now - 5 * 60000, mgdl: 58 }];
+    const base = { ...patient, therapy: 'aid' as const };
+    const ids = (p: typeof base) => evaluateAlerts({ patient: p, readings, ketones: [], hypo: null, plan: [], now, unit: 'mgdl' }).map((a) => a.id);
+    expect(ids(base)).not.toContain('low');
+    expect(ids({ ...base, glucoseAlerts: true })).toContain('low');
+  });
+});
